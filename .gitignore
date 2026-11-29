@@ -47,3 +47,7 @@ yarn-error.log*
 
 .opencode
 apps/backend/data/
+
+# IDE & AI tooling
+.claude/
+.cursor/
