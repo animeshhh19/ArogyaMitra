@@ -1,4 +1,4 @@
-# Télémédecine
+# ArogyaMitra
 
 An open-source telemedicine boilerplate: a working telehealth app you can rebrand and build your product on.
 
