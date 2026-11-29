@@ -4,8 +4,6 @@ const config = require("./config/config");
 const logger = require("./config/logger");
 const { scheduleConsultationJobs } = require("./jobs/consultationCron");
 
-const { startDb } = require("../scripts/start-db");
-
 let server;
 
 async function init() {
@@ -14,6 +12,7 @@ async function init() {
     config.mongoose.url.includes("localhost:27017")
   ) {
     try {
+      const { startDb } = require("../scripts/start-db");
       await startDb();
     } catch (err) {
       logger.warn(`Could not start embedded MongoDB: ${err.message}`);
