@@ -26,41 +26,41 @@ const specialities = [
 
 const experiences = ["Less than a year", "1 - 5 years", "+5 years"];
 const hospitals = [
-  "Hospital Mongi Slim",
-  "Hospital Charles Nicolle",
-  "Hospital La Rabta",
-  "Hospital Razi",
-  "Hospital Sahloul",
-  "Hospital Farhat Hached",
-  "Hospital Fattouma Bourguiba",
-  "Hospital Hédi Chaker",
-  "Hospital Habib Bourguiba",
+  "Hospital GMC Patiala",
+  "Hospital Aiims Bhatinda",
+  "Hospital Manipal Patiala",
+  "Hospital Rajindra Patiala",
+  "Hospital Amar Patiala",
+  "Hospital PGIMER Chandigarh",
+  "Hospital CMC Ludhiana",
+  "Hospital DMCH Ludhiana",
+  "Hospital Civil Amritsar",
+  "Hospital GMCH Chandigarh",
 ];
 
 const degrees = [
-  "Docteur en Médecine (MD)",
-  "Docteur en Médecine Ostéopathique (DO)",
-  "Licence de Médecine et de Chirurgie (MBBS)",
-  "Docteur en Chirurgie Dentaire (DDS)",
-  "Docteur en Pharmacie (PharmD)",
-  "Docteur en Médecine Podiatrique (DPM)",
-  "Docteur en Optométrie (OD)",
-  "Docteur en Médecine Vétérinaire (DVM)",
-  "Docteur en Santé Publique (DrPH)",
+  "Doctor of Medicine (MD)",
+  "Doctor of Osteopathic Medicine (DO)",
+  "Bachelor of Medicine and Surgery (MBBS)",
+  "Doctor of Dental Surgery (DDS)",
+  "Doctor of Pharmacy (PharmD)",
+  "Doctor of Podiatric Medicine (DPM)",
+  "Doctor of Optometry (OD)",
+  "Doctor of Veterinary Medicine (DVM)",
+  "Doctor of Public Health (DrPH)",
 ];
 
-const certificats = [
-  "Certificat en Cardiologie",
-  "Certificat en Chirurgie Générale",
-  "Certificat en Dermatologie",
-  "Certificat en Pédiatrie",
-  "Certificat en Gynécologie-Obstétrique",
-  "Certificat en Anesthésiologie",
-  "Certificat en Médecine Interne",
-  "Certificat en Radiologie",
-  "Certificat en Oncologie",
+const certificates = [
+  "Certificate in Cardiology",
+  "Certificate in General Surgery",
+  "Certificate in Dermatology",
+  "Certificate in Pediatrics",
+  "Certificate in Obstetrics and Gynecology",
+  "Certificate in Anesthesiology",
+  "Certificate in Internal Medicine",
+  "Certificate in Radiology",
+  "Certificate in Oncology",
 ];
-
 const schedule = [
   "Monday",
   "Tuesday",
@@ -106,8 +106,8 @@ async function seedDoctorCollection() {
         hospital: hospitals[hospitalIndex],
         lastName,
         phone: randomPhone(),
-        price: faker.number.int({ min: 1, max: 1000 }),
-        zip: faker.location.zipCode("#####"),
+        price: faker.helpers.arrayElement([0, 200, 300, 400, 500, 600, 700, 800, 1000, 1200, 1500, 2000]),
+        zip: faker.location.zipCode("######"),
         photo: profileUrl,
         isProfileCompleted: true,
         approvalStatus: "approved",
@@ -117,7 +117,7 @@ async function seedDoctorCollection() {
       for (let j = 0; j < randomIntFromInterval(1, 5); j++) {
         const newDegree = degrees[Math.floor(Math.random() * degrees.length)];
         const newCertfication =
-          certificats[Math.floor(Math.random() * certificats.length)];
+          certificates[Math.floor(Math.random() * certificates.length)];
         newDoctor.degrees.push(newDegree);
         newDoctor.certifications.push(newCertfication);
       }

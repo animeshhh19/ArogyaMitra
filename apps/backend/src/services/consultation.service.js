@@ -65,6 +65,43 @@ const completeConsultation = async (id, user) => {
   return consultation.save();
 };
 
+const savePrescription = async (consultationId, user, prescriptionData) => {
+  const consultation = await getConsultation(consultationId);
+  if (!consultation.doctor.equals(user._id)) {
+    throw new ApiError(httpStatus.FORBIDDEN, "Only the doctor can write a prescription");
+  }
+  consultation.prescription = {
+    diagnosis: prescriptionData.diagnosis || "",
+    medicines: Array.isArray(prescriptionData.medicines) ? prescriptionData.medicines : [],
+    advice: prescriptionData.advice || "",
+    prescribedAt: new Date(),
+  };
+  consultation.status = "completed";
+  await consultation.save();
+  return Consultation.findById(consultationId).populate(["doctor", "patient", "payment"]);
+};
+
+const getConsultationById = async (id, user) => {
+  assertValidObjectId(id, "consultation");
+  const consultation = await Consultation.findById(id).populate(["doctor", "patient", "payment"]);
+  if (!consultation) {
+    throw new ApiError(httpStatus.NOT_FOUND, "Consultation not found");
+  }
+  assertParticipant(consultation, user);
+  return consultation;
+};
+
+const getPatientAiTriageReport = async (consultationId, user) => {
+  const consultation = await getConsultation(consultationId);
+  assertParticipant(consultation, user);
+  const { AiConversation } = require("../models");
+  const latestConversation = await AiConversation.findOne({
+    patient: consultation.patient,
+  }).sort({ updatedAt: -1 });
+
+  return latestConversation;
+};
+
 const getPatientConsultations = async (patientId) => {
   assertValidObjectId(patientId, "patient");
   const consultations = await Consultation.find({
@@ -87,6 +124,9 @@ module.exports = {
   getConsultation,
   markInProgress,
   completeConsultation,
+  savePrescription,
+  getConsultationById,
+  getPatientAiTriageReport,
   getPatientConsultations,
   getDoctorConsultations,
 };

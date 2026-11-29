@@ -17,7 +17,7 @@ import {
   AreaChart,
   Area,
 } from "recharts";
-import { Activity, CalendarDays, Users, DollarSign } from "lucide-react";
+import { Activity, CalendarDays, Users, IndianRupee } from "lucide-react";
 import LoadingSpinner from "@/components/LoadingSpinner";
 
 const STATUS_COLORS = {
@@ -66,8 +66,8 @@ export default function PatientDashboardPage() {
       },
       {
         label: "Total spent",
-        value: `$${totalSpent.toFixed(2)}`,
-        icon: DollarSign,
+        value: `₹${totalSpent.toFixed(2)}`,
+        icon: IndianRupee,
         color: "text-yellow-500",
       },
     ];
@@ -199,7 +199,7 @@ export default function PatientDashboardPage() {
                 <CartesianGrid strokeDasharray="3 3" />
                 <XAxis dataKey="month" />
                 <YAxis />
-                <Tooltip formatter={(value) => [`$${value}`, "Spent"]} />
+                <Tooltip formatter={(value) => [`₹${value}`, "Spent"]} />
                 <Area
                   type="monotone"
                   dataKey="amount"

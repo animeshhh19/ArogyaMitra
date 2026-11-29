@@ -19,15 +19,17 @@ import {
 import { Plus, X, ArrowLeft } from "lucide-react";
 
 const HOSPITALS = [
-  "Hospital Mongi Slim",
-  "Hospital Charles Nicolle",
-  "Hospital La Rabta",
-  "Hospital Razi",
-  "Hospital Sahloul",
-  "Hospital Farhat Hached",
-  "Hospital Fattouma Bourguiba",
-  "Hospital Hédi Chaker",
-  "Hospital Habib Bourguiba",
+  "Hospital GMC Patiala",
+  "Hospital Aiims Bhatinda",
+  "Hospital Manipal Patiala",
+  "Hospital Rajindra Patiala",
+  "Hospital Amar Patiala",
+  "Hospital PGIMER Chandigarh",
+  "Hospital CMC Ludhiana",
+  "Hospital DMCH Ludhiana",
+  "Hospital Civil Amritsar",
+  "Hospital GMCH Chandigarh",
+
 ];
 
 const SPECIALTIES = [
@@ -227,11 +229,11 @@ export default function AdminEditDoctorPage() {
               <Input value={form.email} disabled className="bg-gray-50" />
             </div>
             <div className="space-y-2">
-              <label className="text-sm font-medium">Price (dt/hr)</label>
+              <label className="text-sm font-medium">Price (₹/hr)</label>
               <Input
                 type="number"
                 min={0}
-                max={1000}
+                max={10000}
                 value={form.price}
                 onChange={(e) => updateField("price", e.target.value)}
               />

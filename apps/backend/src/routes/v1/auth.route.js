@@ -10,4 +10,6 @@ router.route("/login-user").get(authCheck, authController.loginUser);
 
 router.route("/current-user").post(authCheck, authController.getCurrentUser);
 
+router.route("/demo-token").get(authController.getDemoToken);
+
 module.exports = router;

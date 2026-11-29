@@ -3,6 +3,7 @@ import { Clock, Cpu, Coins } from "lucide-react";
 /** Human-readable model labels for the ids we stamp onto messages. */
 const MODEL_LABELS = {
   "gemini-2.5-flash": "Gemini 2.5 Flash",
+  "gemini-3.5-flash": "Gemini 3.5 Flash",
   "gemini-3.8-flash": "Gemini 3.8 Flash",
 };
 

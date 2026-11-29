@@ -22,6 +22,34 @@ const completeConsultation = catchAsync(async (req, res) => {
   res.status(httpStatus.OK).send(consultation);
 });
 
+const savePrescription = catchAsync(async (req, res) => {
+  const user = await getCurrentUser(req);
+  const consultation = await consultationService.savePrescription(
+    req.params.id,
+    user,
+    req.body,
+  );
+  res.status(httpStatus.OK).send(consultation);
+});
+
+const getConsultationById = catchAsync(async (req, res) => {
+  const user = await getCurrentUser(req);
+  const consultation = await consultationService.getConsultationById(
+    req.params.id,
+    user,
+  );
+  res.status(httpStatus.OK).send(consultation);
+});
+
+const getPatientAiReport = catchAsync(async (req, res) => {
+  const user = await getCurrentUser(req);
+  const report = await consultationService.getPatientAiTriageReport(
+    req.params.id,
+    user,
+  );
+  res.status(httpStatus.OK).send(report || { message: "No AI triage report found for this patient" });
+});
+
 const getPatientConsultations = catchAsync(async (req, res) => {
   const user = await getCurrentUser(req);
   assertSelf(user, req.params.patientId);
@@ -43,6 +71,9 @@ const getDoctorConsultations = catchAsync(async (req, res) => {
 module.exports = {
   createConsultation,
   completeConsultation,
+  savePrescription,
+  getConsultationById,
+  getPatientAiReport,
   getPatientConsultations,
   getDoctorConsultations,
 };

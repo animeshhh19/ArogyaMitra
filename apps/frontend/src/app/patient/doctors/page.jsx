@@ -87,7 +87,7 @@ function DoctorCard({ doctor }) {
 
           {/* price chip */}
           <span className="absolute right-3 top-3 rounded-full bg-white/95 px-3 py-1 text-sm font-bold text-primary-600 shadow-md backdrop-blur">
-            {price}.00dt
+            ₹{price}
           </span>
 
           {/* specialty chip */}
@@ -255,30 +255,35 @@ export default function PatientDoctorsPage() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value={ALL_VALUE}>All</SelectItem>
-                  <SelectItem value="Hospital Mongi Slim">
-                    Hospital Mongi Slim
+                  <SelectItem value="Hospital GMC Patiala">
+                    Hospital GMC Patiala
                   </SelectItem>
-                  <SelectItem value="Hospital Charles Nicolle">
-                    Hospital Charles Nicolle
+                  <SelectItem value="Hospital Aiims Bhatinda">
+                    Hospital Aiims Bhatinda
                   </SelectItem>
-                  <SelectItem value="Hospital La Rabta">
-                    Hospital La Rabta
+                  <SelectItem value="Hospital Manipal Patiala">
+                    Hospital Manipal Patiala
                   </SelectItem>
-                  <SelectItem value="Hospital Razi">Hospital Razi</SelectItem>
-                  <SelectItem value="Hospital Sahloul">
-                    Hospital Sahloul
+                  <SelectItem value="Hospital Rajindra Patiala">
+                    Hospital Rajindra Patiala
                   </SelectItem>
-                  <SelectItem value="Hospital Farhat Hached">
-                    Hospital Farhat Hached
+                  <SelectItem value="Hospital Amar Patiala">
+                    Hospital Amar Patiala
                   </SelectItem>
-                  <SelectItem value="Hospital Fattouma Bourguiba">
-                    Hospital Fattouma Bourguiba
+                  <SelectItem value="Hospital PGIMER Chandigarh">
+                    Hospital PGIMER Chandigarh
                   </SelectItem>
-                  <SelectItem value="Hospital Hédi Chaker">
-                    Hospital Hédi Chaker
+                  <SelectItem value="Hospital CMC Ludhiana">
+                    Hospital CMC Ludhiana
                   </SelectItem>
-                  <SelectItem value="Hospital Habib Bourguiba">
-                    Hospital Habib Bourguiba
+                  <SelectItem value="Hospital DMCH Ludhiana">
+                    Hospital DMCH Ludhiana
+                  </SelectItem>
+                  <SelectItem value="Hospital Civil Amritsar">
+                    Hospital Civil Amritsar
+                  </SelectItem>
+                  <SelectItem value="Hospital GMCH Chandigarh">
+                    Hospital GMCH Chandigarh
                   </SelectItem>
                 </SelectContent>
               </Select>

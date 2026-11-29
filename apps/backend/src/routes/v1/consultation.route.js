@@ -8,8 +8,20 @@ const consultationController = require("../../controllers/consultation.controlle
 router.route("/").post(authCheck, consultationController.createConsultation);
 
 router
+  .route("/:id")
+  .get(authCheck, consultationController.getConsultationById);
+
+router
   .route("/:id/complete")
   .post(authCheck, consultationController.completeConsultation);
+
+router
+  .route("/:id/prescription")
+  .post(authCheck, consultationController.savePrescription);
+
+router
+  .route("/:id/ai-report")
+  .get(authCheck, consultationController.getPatientAiReport);
 
 router
   .route("/patient/:patientId")

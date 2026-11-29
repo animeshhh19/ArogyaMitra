@@ -21,7 +21,7 @@ const updatePatient = {
       .max(20),
     address: Joi.string().allow("").max(100),
     city: Joi.string().allow("").max(50),
-    zip: Joi.string().pattern(/^[0-9]{4,5}$/),
+    zip: Joi.string().pattern(/^[0-9]{5,6}$/),
     weight: Joi.string().allow("").max(10),
     height: Joi.string().allow("").max(10),
     gender: Joi.string()

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -9,16 +9,25 @@ import {
   useRemoteParticipants,
 } from "@livekit/components-react";
 import { useToast } from "@/hooks";
-import { completeConsultation } from "@/services/consultationService";
+import { completeConsultation, getConsultationById } from "@/services/consultationService";
 
 import CompleteDialog from "./CompleteDialog";
 import LeaveDialog from "./LeaveDialog";
+import AiTriageModal from "./AiTriageModal";
+import WritePrescriptionDialog from "./WritePrescriptionDialog";
 import Player from "./Player";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 
-import { Send, ChevronRight, PhoneOff, MessagesSquare } from "lucide-react";
+import {
+  Send,
+  ChevronRight,
+  PhoneOff,
+  MessagesSquare,
+  Sparkles,
+  FileSignature,
+} from "lucide-react";
 
 const CONTROL_TOPIC = "consultation";
 const encoder = new TextEncoder();
@@ -38,19 +47,46 @@ export default function ConsultationRoom({ consultationId, user }) {
   const queryClient = useQueryClient();
   const [chatVisible, setChatVisible] = useState(true);
 
+  const [consultationData, setConsultationData] = useState(null);
   const [isOpenLeave, setIsOpenLeave] = useState(false);
   const [isOpenComplete, setIsOpenComplete] = useState(false);
+  const [isOpenTriage, setIsOpenTriage] = useState(false);
+  const [isOpenPrescription, setIsOpenPrescription] = useState(false);
 
-  const onOpenLeave = () => setIsOpenLeave(true);
+  const isDoctor = user?.role === "doctor";
+  const isPatient = user?.role === "patient";
+
+  useEffect(() => {
+    if (consultationId) {
+      getConsultationById(consultationId)
+        .then((res) => setConsultationData(res.data))
+        .catch((err) => console.error("Could not fetch consultation data:", err));
+    }
+  }, [consultationId]);
+
+  const onOpenLeave = () => {
+    if (isDoctor) {
+      setIsOpenPrescription(true);
+    } else {
+      setIsOpenLeave(true);
+    }
+  };
   const onCloseLeave = () => setIsOpenLeave(false);
 
   const { chatMessages, send: sendChat } = useChat();
   const remoteParticipants = useRemoteParticipants();
 
-  const { send: sendControl } = useDataChannel(CONTROL_TOPIC, (msg) => {
+  const { send: sendControl } = useDataChannel(CONTROL_TOPIC, async (msg) => {
     try {
       const { type } = JSON.parse(decoder.decode(msg.payload));
-      if (type === "ended") setIsOpenComplete(true);
+      if (type === "ended") {
+        // Refetch latest consultation with saved prescription for the patient
+        if (consultationId) {
+          const res = await getConsultationById(consultationId).catch(() => null);
+          if (res?.data) setConsultationData(res.data);
+        }
+        setIsOpenComplete(true);
+      }
     } catch {}
   });
 
@@ -69,6 +105,14 @@ export default function ConsultationRoom({ consultationId, user }) {
   const exitRoom = () => {
     queryClient.invalidateQueries({ queryKey: ["consultations"] });
     router.push("/");
+  };
+
+  const handlePrescriptionSaved = async () => {
+    setIsOpenPrescription(false);
+    await sendControl(encoder.encode(JSON.stringify({ type: "ended" })), {
+      reliable: true,
+    }).catch(() => {});
+    exitRoom();
   };
 
   const leaveConsultation = async () => {
@@ -90,7 +134,6 @@ export default function ConsultationRoom({ consultationId, user }) {
   const toggleChat = () => setChatVisible((prev) => !prev);
 
   // Presence shown in the header is always the *other* participant.
-  const isPatient = user?.role === "patient";
   const remotePeer = remoteParticipants[0];
   const peer = {
     name: remotePeer ? remotePeer.name || remotePeer.identity : undefined,
@@ -103,16 +146,52 @@ export default function ConsultationRoom({ consultationId, user }) {
   };
   const peerOnline = Boolean(peer.name);
 
+  const patientName = consultationData?.patient
+    ? `${consultationData.patient.firstName || ""} ${consultationData.patient.lastName || ""}`.trim()
+    : "Patient";
+
+  const doctorName = consultationData?.doctor
+    ? `Dr. ${consultationData.doctor.firstName || ""} ${consultationData.doctor.lastName || ""}`.trim()
+    : "Doctor";
+
   return (
     <>
-      <CompleteDialog onClose={exitRoom} isOpen={isOpenComplete} />
+      <CompleteDialog
+        onClose={exitRoom}
+        isOpen={isOpenComplete}
+        consultationId={consultationId}
+        consultationData={consultationData}
+      />
+
       <LeaveDialog
         onClose={onCloseLeave}
         leaveConsultation={leaveConsultation}
         isOpen={isOpenLeave}
       />
-      {/* Top bar: peer presence + live status + leave */}
-      <header className="flex items-center justify-between gap-4 rounded-2xl border border-primary-100 bg-white/80 px-4 py-3 shadow-sm backdrop-blur">
+
+      {isDoctor && (
+        <>
+          <AiTriageModal
+            isOpen={isOpenTriage}
+            onClose={() => setIsOpenTriage(false)}
+            consultationId={consultationId}
+          />
+
+          <WritePrescriptionDialog
+            isOpen={isOpenPrescription}
+            onClose={() => setIsOpenPrescription(false)}
+            consultationId={consultationId}
+            patientName={patientName}
+            doctorName={doctorName}
+            hospitalName={consultationData?.doctor?.hospital}
+            onPrescriptionSaved={handlePrescriptionSaved}
+            onSkip={leaveConsultation}
+          />
+        </>
+      )}
+
+      {/* Top bar: peer presence + live status + doctor actions + leave */}
+      <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary-100 bg-white/80 px-4 py-3 shadow-sm backdrop-blur">
         <div className="flex items-center gap-3 min-w-0">
           <div className="relative shrink-0">
             <Avatar className="h-11 w-11 ring-2 ring-primary-100">
@@ -149,24 +228,51 @@ export default function ConsultationRoom({ consultationId, user }) {
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
+          {/* Live indicator */}
           <div className="hidden sm:flex items-center gap-2 rounded-full bg-primary-50 px-3 py-1.5">
             <span className="relative flex h-2.5 w-2.5">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-red-400 opacity-75" />
               <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-red-500" />
             </span>
             <span className="text-xs font-semibold text-primary-700">
-              Consultation in progress
+              Live Consultation
             </span>
           </div>
+
+          {/* Doctor-only Action: View AI Triage Report */}
+          {isDoctor && (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setIsOpenTriage(true)}
+              className="gap-1.5 rounded-full border-indigo-200 text-indigo-700 hover:bg-indigo-50 text-xs font-semibold shadow-sm"
+            >
+              <Sparkles className="h-3.5 w-3.5 text-indigo-600" />
+              <span className="hidden md:inline">Patient</span> AI Triage
+            </Button>
+          )}
+
+          {/* Doctor-only Action: Write Prescription */}
+          {isDoctor && (
+            <Button
+              size="sm"
+              onClick={() => setIsOpenPrescription(true)}
+              className="gap-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm"
+            >
+              <FileSignature className="h-3.5 w-3.5" />
+              Prescription
+            </Button>
+          )}
+
           <Button
             size="sm"
             variant="destructive"
-            className="gap-2 rounded-full px-4 text-white shadow-sm"
+            className="gap-1.5 rounded-full px-4 text-white shadow-sm text-xs font-semibold"
             onClick={onOpenLeave}
           >
-            <PhoneOff className="h-4 w-4" />
-            Leave
+            <PhoneOff className="h-3.5 w-3.5" />
+            End Call
           </Button>
         </div>
       </header>
@@ -200,83 +306,70 @@ export default function ConsultationRoom({ consultationId, user }) {
             </button>
           </div>
 
-          <div className="flex flex-col gap-3 h-full min-h-0 p-3">
-            <div className="flex flex-col-reverse overflow-y-auto flex-1 px-1">
-              {chatMessages.length === 0 ? (
-                <div className="flex flex-1 flex-col items-center justify-center gap-2 text-center text-gray-400">
-                  <MessagesSquare className="h-10 w-10 text-primary-200" />
-                  <p className="text-sm font-medium">No messages yet</p>
-                  <p className="text-xs">
-                    Send a message to start the conversation.
-                  </p>
-                </div>
-              ) : (
-                <div className="flex flex-col gap-3">
-                  {chatMessages.map(({ id, from, message: msg, timestamp }) => {
-                    const isOwn = Boolean(from?.isLocal);
-                    const name = from?.name || from?.identity;
-                    return (
-                      <div
-                        className={`flex items-end gap-2 ${
-                          isOwn ? "justify-end" : "justify-start"
+          {/* Messages list */}
+          <div className="flex-1 overflow-y-auto p-4 space-y-3">
+            {chatMessages.length === 0 ? (
+              <div className="flex flex-col items-center justify-center h-full text-center text-primary-400 text-sm">
+                <MessagesSquare className="w-10 h-10 mb-2 stroke-1" />
+                <p>No messages yet</p>
+                <p className="text-xs text-primary-300">
+                  Send a message to start the conversation.
+                </p>
+              </div>
+            ) : (
+              chatMessages.map((msg) => {
+                const isMe = msg.from?.identity === String(user?._id);
+                return (
+                  <div
+                    key={msg.id || msg.timestamp}
+                    className={`flex flex-col ${
+                      isMe ? "items-end" : "items-start"
+                    }`}
+                  >
+                    <div
+                      className={`max-w-[80%] rounded-2xl px-4 py-2.5 text-sm ${
+                        isMe
+                          ? "bg-primary-600 text-white rounded-br-sm"
+                          : "bg-primary-50 text-primary-900 rounded-bl-sm"
+                      }`}
+                    >
+                      <p className="break-words">{msg.message}</p>
+                      <span
+                        className={`mt-1 block text-[10px] ${
+                          isMe ? "text-primary-100" : "text-primary-400"
                         }`}
-                        key={id}
                       >
-                        {!isOwn && (
-                          <Avatar className="h-7 w-7 shrink-0">
-                            <AvatarImage src={peer.image} />
-                            <AvatarFallback>{peer.fallback}</AvatarFallback>
-                          </Avatar>
-                        )}
-                        <div className="flex flex-col max-w-[75%]">
-                          {!isOwn && (
-                            <p className="mb-0.5 ml-1 text-xs font-semibold text-primary-700">
-                              {name}
-                            </p>
-                          )}
-                          <div
-                            className={`px-3 py-2 text-sm shadow-sm ${
-                              isOwn
-                                ? "bg-primary-500 text-white rounded-2xl rounded-br-md"
-                                : "bg-primary-50 text-primary-900 rounded-2xl rounded-bl-md"
-                            }`}
-                          >
-                            <p className="break-words">{msg}</p>
-                            <p
-                              className={`mt-1 text-right text-[10px] ${
-                                isOwn ? "text-white/70" : "text-gray-400"
-                              }`}
-                            >
-                              {formatTime(timestamp)}
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-            <div className="flex items-center gap-2">
+                        {formatTime(msg.timestamp)}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          {/* Chat input */}
+          <div className="border-t border-primary-100 bg-primary-50/30 p-3">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                sendMessage();
+              }}
+              className="flex items-center gap-2"
+            >
               <Input
                 ref={message}
-                type="text"
                 placeholder="Type a message..."
-                className="rounded-full border-primary-200 bg-primary-50/40 text-black text-sm"
-                onKeyDown={(event) => {
-                  if (event.key === "Enter") sendMessage();
-                }}
+                className="bg-white border-primary-200 focus-visible:ring-primary-500"
               />
               <Button
-                type="button"
+                type="submit"
                 size="icon"
-                aria-label="Send message"
-                className="shrink-0 rounded-full bg-primary-500 text-white hover:opacity-80 focus-visible:ring-primary-500"
-                onClick={sendMessage}
+                className="shrink-0 bg-primary-600 hover:bg-primary-700 text-white rounded-full w-9 h-9"
               >
-                <Send className="h-4 w-4" />
+                <Send className="w-4 h-4" />
               </Button>
-            </div>
+            </form>
           </div>
         </div>
       </div>

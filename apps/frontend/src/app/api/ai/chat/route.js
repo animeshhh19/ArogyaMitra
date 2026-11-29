@@ -9,7 +9,7 @@ const google = createGoogleGenerativeAI({
   apiKey: process.env.GEMINI_API_KEY,
 });
 
-const MODEL_ID = "gemini-3.8-flash";
+const MODEL_ID = "gemini-3.5-flash";
 
 // Longest text a patient may type in one message. Attached PDFs and images
 // travel as file parts and aren't counted.

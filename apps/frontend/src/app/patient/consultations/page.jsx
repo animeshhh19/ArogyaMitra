@@ -2,6 +2,7 @@
 
 // hooks
 import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useMyConsultations } from "@/hooks";
 
 // style
@@ -18,13 +19,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Calendar, CreditCard, MapPin, Search, X } from "lucide-react";
+import { Calendar, CreditCard, MapPin, Search, X, Video, FileText } from "lucide-react";
 
 // functions
 import { DateTime } from "luxon";
 
 // components
 import LoadingSpinner from "@/components/LoadingSpinner";
+import PrescriptionModal from "@/components/PrescriptionModal";
 
 // hooks
 
@@ -65,7 +67,8 @@ const paymentBadgeVariant = (paymentStatus) => {
   }
 };
 
-function ConsultationCard({ consultation, showStatus }) {
+function ConsultationCard({ consultation, showStatus, onOpenPrescription }) {
+  const router = useRouter();
   const payment = consultation?.payment;
 
   return (
@@ -125,20 +128,43 @@ function ConsultationCard({ consultation, showStatus }) {
               </span>
             </div>
           </div>
-          {payment && (
-            <div className="flex items-center gap-2 shrink-0">
-              <CreditCard className="h-3.5 w-3.5 text-gray-400" />
-              <span className="text-sm font-semibold">
-                ${payment.amount?.toFixed(2)}
-              </span>
-              <Badge
-                variant={paymentBadgeVariant(payment.status)}
-                className="text-[10px] px-1.5 py-0"
+          <div className="flex items-center gap-3">
+            {payment && (
+              <div className="flex items-center gap-2 shrink-0">
+                <CreditCard className="h-3.5 w-3.5 text-gray-400" />
+                <span className="text-sm font-semibold">
+                  ₹{payment.amount?.toFixed(2)}
+                </span>
+                <Badge
+                  variant={paymentBadgeVariant(payment.status)}
+                  className="text-[10px] px-1.5 py-0"
+                >
+                  {payment.status}
+                </Badge>
+              </div>
+            )}
+            {(consultation?.status === "pending" || consultation?.status === "in-progress") && (
+              <Button
+                size="sm"
+                className="bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1.5 font-semibold shadow-sm ml-2"
+                onClick={() => router.push(`/consultation/${consultation._id}`)}
               >
-                {payment.status}
-              </Badge>
-            </div>
-          )}
+                <Video className="h-4 w-4" />
+                Join Call
+              </Button>
+            )}
+            {consultation?.prescription && (
+              <Button
+                size="sm"
+                variant="outline"
+                className="border-emerald-300 text-emerald-700 hover:bg-emerald-50 flex items-center gap-1.5 font-semibold text-xs ml-2 shadow-sm"
+                onClick={() => onOpenPrescription && onOpenPrescription(consultation)}
+              >
+                <FileText className="h-3.5 w-3.5" />
+                Prescription
+              </Button>
+            )}
+          </div>
         </div>
       </CardFooter>
     </Card>
@@ -253,6 +279,7 @@ export default function PatientConsultationsPage() {
   const [sortOrder, setSortOrder] = useState("desc");
   const [page, setPage] = useState(1);
   const [activeTab, setActiveTab] = useState("upcoming");
+  const [selectedPrescription, setSelectedPrescription] = useState(null);
 
   const {
     data: consultations,
@@ -476,6 +503,7 @@ export default function PatientConsultationsPage() {
                   key={consultation._id}
                   consultation={consultation}
                   showStatus={true}
+                  onOpenPrescription={setSelectedPrescription}
                 />
               ))
             ) : (
@@ -493,6 +521,14 @@ export default function PatientConsultationsPage() {
           />
         </TabsContent>
       </Tabs>
+
+      {selectedPrescription && (
+        <PrescriptionModal
+          isOpen={Boolean(selectedPrescription)}
+          onClose={() => setSelectedPrescription(null)}
+          consultation={selectedPrescription}
+        />
+      )}
     </div>
   );
 }

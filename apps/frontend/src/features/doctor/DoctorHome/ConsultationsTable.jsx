@@ -39,7 +39,7 @@ const ConsultationsTable = ({ consultations }) => {
       <td className="px-4 py-2">{transformStatus(consultation?.status)}</td>
       <td className="px-4 py-2">
         {consultation?.payment?.amount
-          ? `$${consultation.payment.amount.toFixed(2)}`
+          ? `₹${consultation.payment.amount.toFixed(2)}`
           : "—"}
       </td>
       <td className="px-4 py-2">

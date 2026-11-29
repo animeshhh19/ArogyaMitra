@@ -8,7 +8,7 @@ const google = createGoogleGenerativeAI({
   apiKey: process.env.GEMINI_API_KEY,
 });
 
-const MODEL_ID = "gemini-3.8-flash";
+const MODEL_ID = "gemini-3.5-flash";
 
 // Each message is cut to this length before it goes into the prompt.
 const MAX_MESSAGE_LENGTH = 1000;

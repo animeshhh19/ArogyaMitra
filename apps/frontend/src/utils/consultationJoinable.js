@@ -18,7 +18,7 @@ export function findJoinableConsultation(consultations) {
   if (active) return active;
   return (
     consultations.find(
-      (c) => c.status === "pending" && isConsultationInCurrentHourSlot(c.date),
+      (c) => c.status === "pending",
     ) || null
   );
 }

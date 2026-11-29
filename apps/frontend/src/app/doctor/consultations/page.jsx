@@ -3,9 +3,11 @@
 // hooks
 import { useMyConsultations } from "@/hooks";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 // components
 import LoadingSpinner from "@/components/LoadingSpinner";
+import AiTriageModal from "@/features/consultation/Chat/AiTriageModal";
 
 // functions
 import { DateTime } from "luxon";
@@ -29,6 +31,8 @@ import {
   ShieldAlert,
   Stethoscope,
   Weight,
+  Video,
+  Sparkles,
 } from "lucide-react";
 import {
   Dialog,
@@ -109,6 +113,7 @@ function MedicalBadges({ icon: Icon, label, items, tone }) {
 }
 
 function ConsultationCard({ consultation }) {
+  const router = useRouter();
   const patient = consultation?.patient;
   const payment = consultation?.payment;
   const allergies = patient?.allergies ?? [];
@@ -169,7 +174,7 @@ function ConsultationCard({ consultation }) {
             <div className="flex items-center gap-2">
               <CreditCard className="h-3.5 w-3.5 text-gray-400" />
               <span className="text-sm font-semibold">
-                ${payment.amount?.toFixed(2)}
+                ₹{payment.amount?.toFixed(2)}
               </span>
               <Badge
                 variant={paymentBadgeVariant(payment.status)}
@@ -181,25 +186,36 @@ function ConsultationCard({ consultation }) {
           )}
         </div>
 
-        <div className="flex items-center gap-2.5 border-t border-gray-100 bg-gray-50/60 px-4 py-3">
-          <CalendarDays className="h-4 w-4 text-primary-500" />
-          <div className="flex flex-col text-xs">
-            <span className="text-gray-400">Your consultation</span>
-            <span className="font-medium text-gray-700">
-              {consultation?.date
-                ? DateTime.fromJSDate(new Date(consultation.date)).toFormat(
-                    "dd-MM-yyyy 'at' HH:mm",
-                  )
-                : "—"}
-            </span>
+        <div className="flex items-center justify-between border-t border-gray-100 bg-gray-50/60 px-4 py-3">
+          <div className="flex items-center gap-2.5">
+            <CalendarDays className="h-4 w-4 text-primary-500" />
+            <div className="flex flex-col text-xs">
+              <span className="text-gray-400">Your consultation</span>
+              <span className="font-medium text-gray-700">
+                {consultation?.date
+                  ? DateTime.fromJSDate(new Date(consultation.date)).toFormat(
+                      "dd-MM-yyyy 'at' HH:mm",
+                    )
+                  : "—"}
+              </span>
+            </div>
           </div>
+          <Button
+            size="sm"
+            className="bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1.5 font-semibold shadow-sm"
+            onClick={() => router.push(`/consultation/${consultation?._id}`)}
+          >
+            <Video className="h-3.5 w-3.5" />
+            Join Call
+          </Button>
         </div>
       </CardContent>
     </Card>
   );
 }
 
-function NextConsultationCard({ consultation }) {
+function NextConsultationCard({ consultation, onOpenTriage }) {
+  const router = useRouter();
   const patient = consultation?.patient;
   const payment = consultation?.payment;
   const bmi = computeBmi(patient);
@@ -229,23 +245,42 @@ function NextConsultationCard({ consultation }) {
             </div>
           </div>
 
-          <div className="flex flex-col gap-1 rounded-lg bg-primary-50 px-4 py-3 text-sm">
-            <div className="flex items-center gap-2 text-gray-600">
-              <CalendarDays className="h-4 w-4 text-primary-500" />
-              {consultation?.date
-                ? DateTime.fromJSDate(new Date(consultation.date)).toFormat(
-                    "dd-MM-yyyy",
-                  )
-                : "—"}
+          <div className="flex flex-col sm:items-end gap-2.5">
+            <div className="flex flex-col gap-1 rounded-lg bg-primary-50 px-4 py-3 text-sm">
+              <div className="flex items-center gap-2 text-gray-600">
+                <CalendarDays className="h-4 w-4 text-primary-500" />
+                {consultation?.date
+                  ? DateTime.fromJSDate(new Date(consultation.date)).toFormat(
+                      "dd-MM-yyyy",
+                    )
+                  : "—"}
+              </div>
+              <div className="flex items-center gap-2 text-gray-600">
+                <Clock className="h-4 w-4 text-primary-500" />
+                {consultation?.date
+                  ? DateTime.fromJSDate(new Date(consultation.date)).toFormat(
+                      "HH:mm",
+                    )
+                  : "—"}
+              </div>
             </div>
-            <div className="flex items-center gap-2 text-gray-600">
-              <Clock className="h-4 w-4 text-primary-500" />
-              {consultation?.date
-                ? DateTime.fromJSDate(new Date(consultation.date)).toFormat(
-                    "HH:mm",
-                  )
-                : "—"}
-            </div>
+            <Button
+              size="default"
+              className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold flex items-center gap-2 shadow-md px-4 py-2 text-sm w-full sm:w-auto"
+              onClick={() => router.push(`/consultation/${consultation?._id}`)}
+            >
+              <Video className="h-4 w-4" />
+              Join Video Call
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              className="border-indigo-200 text-indigo-700 hover:bg-indigo-50 flex items-center gap-1.5 font-semibold text-xs shadow-sm w-full sm:w-auto"
+              onClick={() => onOpenTriage && onOpenTriage(consultation?._id)}
+            >
+              <Sparkles className="h-3.5 w-3.5 text-indigo-600" />
+              Patient AI Triage
+            </Button>
           </div>
         </div>
 
@@ -316,7 +351,7 @@ function NextConsultationCard({ consultation }) {
             <div className="flex items-center gap-2 text-gray-600">
               <CreditCard className="h-4 w-4 text-gray-400" />
               <span className="font-semibold">
-                ${payment.amount?.toFixed(2)}
+                ₹{payment.amount?.toFixed(2)}
               </span>
               <Badge
                 variant={paymentBadgeVariant(payment.status)}
@@ -351,13 +386,14 @@ function AllConsultationsModal({ consultations, onClose, isOpen }) {
 
 export default function DoctorConsultationsPage() {
   const [isOpen, setIsOpen] = useState(false);
+  const [triageConsultationId, setTriageConsultationId] = useState(null);
   const {
     data: consultations,
     isPending,
     isError,
     error,
   } = useMyConsultations({
-    select: (data) => data.filter((c) => c.status === "pending"),
+    select: (data) => data.filter((c) => c.status === "pending" || c.status === "in-progress"),
   });
 
   const sortedUpcomingConsultations = () =>
@@ -435,11 +471,22 @@ export default function DoctorConsultationsPage() {
 
             <div className="lg:col-span-3">
               <h2 className="pb-4 text-lg font-semibold">Next consultation</h2>
-              <NextConsultationCard consultation={nextConsultation} />
+              <NextConsultationCard
+                consultation={nextConsultation}
+                onOpenTriage={setTriageConsultationId}
+              />
             </div>
           </div>
         )}
       </div>
+
+      {triageConsultationId && (
+        <AiTriageModal
+          isOpen={Boolean(triageConsultationId)}
+          onClose={() => setTriageConsultationId(null)}
+          consultationId={triageConsultationId}
+        />
+      )}
     </>
   );
 }

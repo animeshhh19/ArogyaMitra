@@ -6,7 +6,7 @@ import {
   CircleX,
   CircleCheckBig,
   Calendar,
-  DollarSign,
+  IndianRupee,
 } from "lucide-react";
 
 const Statistics = ({ doctor, consultations }) => {
@@ -70,8 +70,8 @@ const Statistics = ({ doctor, consultations }) => {
     },
     {
       title: "Total earnings",
-      number: `$${(totalEarnings() ?? 0).toFixed(2)}`,
-      icon: <DollarSign className="h-6 w-6" />,
+      number: `₹${(totalEarnings() ?? 0).toFixed(2)}`,
+      icon: <IndianRupee className="h-6 w-6" />,
       accent: "yellow",
     },
   ];

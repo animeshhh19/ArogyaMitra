@@ -32,18 +32,18 @@ const updateDoctor = {
       .max(20),
     address: Joi.string().allow("").max(100),
     city: Joi.string().allow("").max(50),
-    zip: Joi.string().pattern(/^[0-9]{4,5}$/),
+    zip: Joi.string().pattern(/^[0-9]{5,6}$/),
     description: Joi.string().allow("").max(500),
     hospital: Joi.string().valid(...enumOf("hospital")),
     specialty: Joi.string().valid(...enumOf("specialty")),
     degrees: Joi.array().items(Joi.string().allow("").max(200)).max(10),
     certifications: Joi.array().items(Joi.string().allow("").max(200)).max(10),
-    price: Joi.number().min(0).max(1000),
+    price: Joi.number().min(0).max(10000),
     experience: Joi.string().valid(...enumOf("experience")),
     schedule: Joi.array()
       .items(Joi.string().valid(...WEEKDAYS))
       .unique(),
-    photo: Joi.string().uri({ scheme: ["https"] }),
+    photo: Joi.string().uri({ scheme: ["https"] }).allow("").optional(),
     isProfileCompleted: Joi.boolean(),
   }),
 };

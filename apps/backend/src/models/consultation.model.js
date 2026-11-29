@@ -1,6 +1,27 @@
 const mongoose = require("mongoose");
 const Schema = mongoose.Schema;
 
+const medicineItemSchema = new Schema(
+  {
+    name: { type: String, required: true },
+    dosage: { type: String, default: "" },
+    frequency: { type: String, default: "" },
+    duration: { type: String, default: "" },
+    instructions: { type: String, default: "" },
+  },
+  { _id: false },
+);
+
+const prescriptionSchema = new Schema(
+  {
+    diagnosis: { type: String, default: "" },
+    medicines: [medicineItemSchema],
+    advice: { type: String, default: "" },
+    prescribedAt: { type: Date, default: Date.now },
+  },
+  { _id: false },
+);
+
 const consultationSchema = new Schema(
   {
     date: {
@@ -17,6 +38,10 @@ const consultationSchema = new Schema(
     payment: {
       type: Schema.Types.ObjectId,
       ref: "Payment",
+      default: null,
+    },
+    prescription: {
+      type: prescriptionSchema,
       default: null,
     },
   },

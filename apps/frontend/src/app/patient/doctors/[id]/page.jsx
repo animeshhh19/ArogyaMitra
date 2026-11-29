@@ -124,7 +124,7 @@ export default function DoctorDetailsPage() {
               </div>
               <div className="flex flex-col gap-2">
                 <h3 className="text-sm font-semibold">Consultation price</h3>
-                <p>{doctor?.price} dt/h</p>
+                <p>₹{doctor?.price} / hr</p>
               </div>
             </CardContent>
           </Card>

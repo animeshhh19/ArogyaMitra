@@ -30,7 +30,7 @@ function VerifyData({ isOpen, onClose, onConfirm, doctor }) {
               Consultation fee
             </span>
             <span className="text-lg font-bold text-primary-500">
-              ${price.toFixed(2)}
+              ₹{price.toFixed(2)}
             </span>
           </div>
         )}

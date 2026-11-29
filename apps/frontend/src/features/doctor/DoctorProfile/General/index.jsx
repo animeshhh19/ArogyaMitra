@@ -71,23 +71,24 @@ const doctorProfileSchema = z.object({
     .string()
     .min(1, "Postal code is required")
     .regex(/^[0-9]+$/, "Postal code must be a number")
-    .min(4, "Postal code must be at least 4 digits")
-    .max(5, "Postal code cannot exceed 5 digits"),
+    .min(5, "Postal code must be at least 5 digits")
+    .max(6, "Postal code cannot exceed 6 digits"),
   description: z
     .string()
     .min(1, "Description is required")
     .max(500, "Description cannot exceed 500 characters"),
   hospital: z.enum(
     [
-      "Hospital Mongi Slim",
-      "Hospital Charles Nicolle",
-      "Hospital La Rabta",
-      "Hospital Razi",
-      "Hospital Sahloul",
-      "Hospital Farhat Hached",
-      "Hospital Fattouma Bourguiba",
-      "Hospital Hédi Chaker",
-      "Hospital Habib Bourguiba",
+      "Hospital GMC Patiala",
+      "Hospital Aiims Bhatinda",
+      "Hospital Manipal Patiala",
+      "Hospital Rajindra Patiala",
+      "Hospital Amar Patiala",
+      "Hospital PGIMER Chandigarh",
+      "Hospital CMC Ludhiana",
+      "Hospital DMCH Ludhiana",
+      "Hospital Civil Amritsar",
+      "Hospital GMCH Chandigarh",
     ],
     { errorMap: () => ({ message: "Selected hospital is not valid" }) },
   ),
@@ -115,7 +116,7 @@ const doctorProfileSchema = z.object({
   price: z
     .number()
     .min(0, "Price cannot be negative")
-    .max(1000, "Price must not exceed 1000dt/hr"),
+    .max(10000, "Price must not exceed ₹10,000/hr"),
   experience: z.string().optional(),
   schedule: z.array(z.string()).min(1, "Choose at least one day"),
 });
@@ -208,24 +209,36 @@ const General = ({ setIsLoading }) => {
 
   const onSubmit = async (values) => {
     setIsLoading(true);
-    if (!imageSrc || imageSrc === "") {
-      toast("Image is not valid", "error");
-      setIsLoading(false);
-      return;
-    }
+    try {
+      if (!user) {
+        toast("User is not valid", "error");
+        setIsLoading(false);
+        return;
+      }
 
-    if (user) {
-      // imageSrc is a data URL after a new pick, or the saved photo's URL.
-      const photo = imageSrc.startsWith("data:")
-        ? (await uploadProfilePicture(user, imageSrc)).data.url
-        : imageSrc;
+      let photo = imageSrc;
+      if (imageSrc && imageSrc.startsWith("data:")) {
+        try {
+          const res = await uploadProfilePicture(user, imageSrc);
+          photo = res.data?.url || currentUser?.photo;
+        } catch (err) {
+          console.warn("Could not upload profile picture to cloud storage:", err);
+          // If Cloudinary is not configured or fails, continue without blocking profile completion
+          photo = currentUser?.photo || undefined;
+        }
+      }
+
+      const updatePayload = {
+        ...values,
+        isProfileCompleted: true,
+      };
+      if (photo) {
+        updatePayload.photo = photo;
+      }
+
       await updateDoctor(
         { id: user._id, token: user.token },
-        {
-          ...values,
-          photo,
-          isProfileCompleted: true,
-        },
+        updatePayload,
       );
       dispatch(
         setUser({
@@ -233,10 +246,15 @@ const General = ({ setIsLoading }) => {
           isProfileCompleted: true,
         }),
       );
-    } else {
-      toast("User is not valid", "error");
+      toast("Profile updated successfully!", "success");
+    } catch (err) {
+      toast(
+        err?.response?.data?.message || err?.message || "Failed to update profile",
+        "error",
+      );
+    } finally {
+      setIsLoading(false);
     }
-    setIsLoading(false);
   };
 
   return (
@@ -255,7 +273,7 @@ const General = ({ setIsLoading }) => {
 
         <div className="shadow-md rounded-md overflow-hidden bg-white space-y-6 p-6">
           <div className="space-y-2">
-            <Label className="text-sm font-medium text-gray-700">Photo</Label>
+            <Label className="text-sm font-medium text-gray-700">Photo (Optional)</Label>
             <div className="flex items-center gap-4">
               <Avatar className="h-12 w-12 bg-gray-100">
                 <AvatarImage src={imageSrc} />
@@ -337,7 +355,7 @@ const General = ({ setIsLoading }) => {
                   <FormControl>
                     <div className="flex">
                       <span className="inline-flex items-center px-3 rounded-l-md border border-r-0 border-input bg-gray-50 text-sm text-gray-500">
-                        +216
+                        +91
                       </span>
                       <Input
                         type="tel"
@@ -444,32 +462,35 @@ const General = ({ setIsLoading }) => {
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="Hospital Mongi Slim">
-                          Hospital Mongi Slim
+                        <SelectItem value="Hospital GMC Patiala">
+                          Hospital GMC Patiala
                         </SelectItem>
-                        <SelectItem value="Hospital Charles Nicolle">
-                          Hospital Charles Nicolle
+                        <SelectItem value="Hospital Aiims Bhatinda">
+                          Hospital Aiims Bhatinda
                         </SelectItem>
-                        <SelectItem value="Hospital La Rabta">
-                          Hospital La Rabta
+                        <SelectItem value="Hospital Manipal Patiala">
+                          Hospital Manipal Patiala
                         </SelectItem>
-                        <SelectItem value="Hospital Razi">
-                          Hospital Razi
+                        <SelectItem value="Hospital Rajindra Patiala">
+                          Hospital Rajindra Patiala
                         </SelectItem>
-                        <SelectItem value="Hospital Sahloul">
-                          Hospital Sahloul
+                        <SelectItem value="Hospital Amar Patiala">
+                          Hospital Amar Patiala
                         </SelectItem>
-                        <SelectItem value="Hospital Farhat Hached">
-                          Hospital Farhat Hached
+                        <SelectItem value="Hospital PGIMER Chandigarh">
+                          Hospital PGIMER Chandigarh
                         </SelectItem>
-                        <SelectItem value="Hospital Fattouma Bourguiba">
-                          Hospital Fattouma Bourguiba
+                        <SelectItem value="Hospital CMC Ludhiana">
+                          Hospital CMC Ludhiana
                         </SelectItem>
-                        <SelectItem value="Hospital Hédi Chaker">
-                          Hospital Hédi Chaker
+                        <SelectItem value="Hospital DMCH Ludhiana">
+                          Hospital DMCH Ludhiana
                         </SelectItem>
-                        <SelectItem value="Hospital Habib Bourguiba">
-                          Hospital Habib Bourguiba
+                        <SelectItem value="Hospital Civil Amritsar">
+                          Hospital Civil Amritsar
+                        </SelectItem>
+                        <SelectItem value="Hospital GMCH Chandigarh">
+                          Hospital GMCH Chandigarh
                         </SelectItem>
                       </SelectContent>
                     </Select>
@@ -709,7 +730,7 @@ const General = ({ setIsLoading }) => {
                       htmlFor="price"
                       className="text-sm font-medium text-gray-700"
                     >
-                      Price in dt / hour
+                      Price in Rupees (₹) / hour
                     </FormLabel>
                     <FormControl>
                       <div className="relative">
@@ -718,13 +739,13 @@ const General = ({ setIsLoading }) => {
                           placeholder="Enter amount"
                           type="number"
                           className="text-sm shadow-sm rounded-md pr-12 focus-visible:ring-secondary-500"
-                          min={1}
-                          max={1000}
+                          min={0}
+                          max={10000}
                           {...field}
                           onChange={(e) => field.onChange(+e.target.value)}
                         />
                         <span className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-500 text-sm">
-                          dt
+                          ₹
                         </span>
                       </div>
                     </FormControl>

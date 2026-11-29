@@ -67,8 +67,8 @@ const consultationSchema = z.object({
     .string()
     .min(1, "ZIP is required")
     .regex(/^[0-9]+$/, "ZIP must contain only numbers")
-    .min(4, "ZIP must contain at least 4 digits")
-    .max(5, "ZIP must contain at most 5 digits"),
+    .min(5, "ZIP must contain at least 5 digits")
+    .max(6, "ZIP must contain at most 6 digits"),
   weight: z.preprocess(
     (v) => (v === "" || v == null ? undefined : String(v)),
     z.string().optional(),

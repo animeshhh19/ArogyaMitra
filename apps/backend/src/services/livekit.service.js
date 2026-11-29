@@ -2,18 +2,15 @@ const httpStatus = require("http-status");
 const { AccessToken } = require("livekit-server-sdk");
 const config = require("../config/config");
 const ApiError = require("../utils/ApiError");
-const getHourRange = require("../utils/getHourRange");
 const {
   assertParticipant,
   getConsultation,
   markInProgress,
 } = require("./consultation.service");
 
-const isJoinable = ({ status, date }) => {
-  if (status === "in-progress") return true;
-  if (status !== "pending") return false;
-  const { startHour, endHour } = getHourRange();
-  return date >= startHour && date < endHour;
+const isJoinable = ({ status }) => {
+  if (status === "in-progress" || status === "pending") return true;
+  return false;
 };
 
 const generateConsultationToken = async (consultationId, user) => {

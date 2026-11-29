@@ -63,7 +63,7 @@ async function seedPatientCollection() {
         age: faker.number.int({ min: 18, max: 100 }),
         address: faker.location.streetAddress(true),
         city: faker.location.city(),
-        zip: faker.location.zipCode("#####"),
+        zip: faker.location.zipCode("######"),
         weight: faker.number.int({ min: 20, max: 150 }).toString(),
         height: faker.number.int({ min: 150, max: 200 }).toString(),
         gender: faker.helpers.arrayElement(genders),

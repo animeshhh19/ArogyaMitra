@@ -39,7 +39,7 @@ const userSchema = new mongoose.Schema(
         "Please enter a valid zip code which contains only numbers",
       ],
       minlength: 5,
-      maxlength: 5,
+      maxlength: 6,
     },
     isProfileCompleted: {
       type: Boolean,

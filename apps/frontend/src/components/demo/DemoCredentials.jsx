@@ -5,7 +5,7 @@
 // file and its import/usage in components/layout/AuthLayout.jsx.
 
 // HOOKS
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useToast } from "@/hooks";
 
 // STYLE
@@ -17,96 +17,87 @@ import {
 } from "@/components/ui/popover";
 
 // ASSETS
-import { Check, CircleAlert, Copy } from "lucide-react";
+import { LogIn, Loader2 } from "lucide-react";
+import axios from "axios";
 
-// NEXT_PUBLIC_* values are inlined at build time, so they must be read with
-// literal `process.env.NEXT_PUBLIC_…` expressions. They must match the
-// backend's DEMO_* values used by `pnpm -F=backend seed:logins`.
-const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE === "true";
 const DEMO_ACCOUNTS = [
-  { label: "Doctor", value: process.env.NEXT_PUBLIC_DEMO_DOCTOR_EMAIL },
-  { label: "Patient", value: process.env.NEXT_PUBLIC_DEMO_PATIENT_EMAIL },
-].filter((account) => account.value);
-const DEMO_PASSWORD = process.env.NEXT_PUBLIC_DEMO_PASSWORD;
-
-const COPIED_FEEDBACK_MS = 1500;
-
-const CopyButton = ({ value, label }) => {
-  const [copied, setCopied] = useState(false);
-  const timeoutRef = useRef();
-  const toast = useToast();
-
-  useEffect(() => () => clearTimeout(timeoutRef.current), []);
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopied(true);
-      clearTimeout(timeoutRef.current);
-      timeoutRef.current = setTimeout(
-        () => setCopied(false),
-        COPIED_FEEDBACK_MS,
-      );
-    } catch {
-      // Clipboard access is blocked on insecure origins and by some browsers.
-      toast("Couldn't copy. Select the text and copy it instead.", "error");
-    }
-  };
-
-  return (
-    <Button
-      size="icon"
-      variant="ghost"
-      className="h-7 w-7 shrink-0 text-gray-500 hover:text-primary-700"
-      onClick={copy}
-      aria-label={copied ? `${label} copied` : `Copy ${label}`}
-    >
-      {copied ? (
-        <Check className="h-4 w-4 text-green-600" />
-      ) : (
-        <Copy className="h-4 w-4" />
-      )}
-    </Button>
-  );
-};
-
-const CredentialRow = ({ label, value }) => (
-  <div className="flex items-center justify-between gap-2 rounded-md bg-gray-50 py-1 pl-3 pr-1 text-sm">
-    <div className="min-w-0">
-      <span className="font-bold">{label}: </span>
-      <span className="break-all">{value}</span>
-    </div>
-    <CopyButton value={value} label={label.toLowerCase()} />
-  </div>
-);
+  { label: "Doctor", value: "sachintwotwo222222@gmail.com" },
+  { label: "Patient", value: "jinkazamaking34@gmail.com" },
+];
 
 export default function DemoCredentials() {
-  if (!DEMO_MODE || !DEMO_PASSWORD || DEMO_ACCOUNTS.length === 0) return null;
+  const [loadingRole, setLoadingRole] = useState(null);
+  const toast = useToast();
+
+  const handleInstantLogin = async (email, roleLabel) => {
+    try {
+      setLoadingRole(roleLabel);
+      const apiUrl = process.env.NEXT_PUBLIC_API_V1_URL || "http://localhost:8000/v1";
+      const { data } = await axios.get(`${apiUrl}/auth/demo-token?email=${encodeURIComponent(email)}`);
+      if (data?.url) {
+        window.location.href = data.url;
+      } else {
+        toast("Could not get sign-in ticket", "error");
+      }
+    } catch (err) {
+      toast(err?.response?.data?.message || "Failed to generate instant login token", "error");
+    } finally {
+      setLoadingRole(null);
+    }
+  };
 
   return (
     <Popover>
       <PopoverTrigger asChild>
         <Button
-          size="icon"
-          className="rounded-full bg-primary-50 text-primary-700 shadow-sm hover:bg-primary-100"
-          aria-label="Show demo credentials"
+          size="sm"
+          className="rounded-full bg-primary-600 text-white shadow-md hover:bg-primary-700 flex items-center gap-1.5 px-3 py-1 text-xs font-semibold"
+          aria-label="Quick Demo Login"
         >
-          <CircleAlert />
+          <LogIn className="h-3.5 w-3.5" />
+          <span>Quick Login</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent
         align="end"
-        className="w-[calc(100vw-2rem)] max-w-[380px]"
+        className="w-[calc(100vw-2rem)] max-w-[380px] p-4 bg-white shadow-xl rounded-xl border border-gray-100"
       >
-        <div className="space-y-2">
-          <h4 className="font-semibold mb-2">
-            For testing purposes you can login with these credentials
-          </h4>
-          {DEMO_ACCOUNTS.map((account) => (
-            <CredentialRow key={account.label} {...account} />
-          ))}
-          <div className="pt-2 border-t">
-            <CredentialRow label="Password" value={DEMO_PASSWORD} />
+        <div className="space-y-3">
+          <div>
+            <h4 className="font-semibold text-gray-900 text-sm">
+              Instant 1-Click Login (Bypasses OTP)
+            </h4>
+            <p className="text-xs text-gray-500 mt-0.5">
+              Select an account to sign in immediately without OTP verification.
+            </p>
+          </div>
+
+          <div className="space-y-2 pt-1">
+            {DEMO_ACCOUNTS.map((account) => (
+              <div
+                key={account.label}
+                className="flex items-center justify-between gap-2 p-2 rounded-lg bg-gray-50 border border-gray-100"
+              >
+                <div className="min-w-0 pr-1">
+                  <div className="text-xs font-bold text-gray-800">{account.label}</div>
+                  <div className="text-xs text-gray-500 truncate">{account.value}</div>
+                </div>
+                <Button
+                  size="sm"
+                  variant="default"
+                  disabled={loadingRole === account.label}
+                  onClick={() => handleInstantLogin(account.value, account.label)}
+                  className="h-7 text-xs px-2.5 shrink-0 bg-primary-600 hover:bg-primary-700 text-white flex items-center gap-1"
+                >
+                  {loadingRole === account.label ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <LogIn className="h-3 w-3" />
+                  )}
+                  <span>Sign In</span>
+                </Button>
+              </div>
+            ))}
           </div>
         </div>
       </PopoverContent>

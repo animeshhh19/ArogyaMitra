@@ -28,7 +28,7 @@ const createCheckoutSession = async (patient, { doctorId, date }) => {
     line_items: [
       {
         price_data: {
-          currency: "usd",
+          currency: "inr",
           product_data: {
             name: `Consultation with Dr. ${doctor.firstName} ${doctor.lastName}`,
             description: `Specialty: ${doctor.specialty}`,
@@ -53,7 +53,7 @@ const createCheckoutSession = async (patient, { doctorId, date }) => {
   const payment = await Payment.create({
     stripeSessionId: session.id,
     amount,
-    currency: "usd",
+    currency: "inr",
     status: "pending",
     patient: patientId,
     doctor: doctorId,
