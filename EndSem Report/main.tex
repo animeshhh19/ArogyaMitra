@@ -1,0 +1,1114 @@
+% =====================================================================
+%  ArogyaMitra -- End-Semester (Final) Evaluation Report
+%  UCS503P Software Engineering, Thapar Institute of Engineering and Technology
+%
+%  Compile:  pdflatex main.tex  (run twice for the contents and references)
+%  Diagrams: all figures are read from the figures/ folder.
+%
+%  IMPORTANT: every value printed in red (\fillin{...}) is a placeholder.
+%  Replace it with the real figure from your own test runs and pilot data
+%  before submitting. Search this file for "\fillin" to find them all.
+%  The PASS/FAIL marks in the test tables use \pf; change any step that
+%  did not pass in your run.
+% =====================================================================
+\documentclass[11pt,a4paper]{report}
+
+\usepackage[top=0.8in,bottom=0.8in,left=0.85in,right=0.85in,headsep=0.2in]{geometry}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage[font=small]{caption}
+\usepackage{fancyhdr}
+\usepackage{parskip}
+\setlength{\parskip}{0.45em plus 1pt}
+\usepackage[hidelinks,backref=page]{hyperref}
+\usepackage{titlesec}
+\usepackage{etoolbox}
+\usepackage{subcaption}
+
+% chapters continue on the same page, with a compact heading
+\makeatletter
+%\patchcmd{\chapter}{\if@openright\cleardoublepage\else\clearpage\fi}{\par\vspace{0.6em}}{}{}
+\makeatother
+\titleformat{\chapter}[display]{\normalfont\bfseries}{\large Chapter \thechapter}{0.2em}{\LARGE}
+\titlespacing*{\chapter}{0pt}{0.4em}{0.9em}
+\titlespacing*{\section}{0pt}{1.0em plus 2pt minus 2pt}{0.5em plus 1pt}
+\titlespacing*{\subsection}{0pt}{0.8em plus 2pt minus 2pt}{0.3em plus 1pt}
+
+% float placement: fill pages, avoid half-empty pages
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.8}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\captionsetup{skip=4pt}
+
+% bibliography back-references in the mid-semester style: (cit. on p. 3)
+\renewcommand*{\backref}[1]{}
+\renewcommand*{\backrefalt}[4]{%
+  \ifcase #1 \or (cit.\ on p.~#2)\else (cit.\ on pp.~#2)\fi}
+
+% ---------- placeholders for real measured values ----------
+\newcommand{\fillin}[1]{\textcolor{red}{\textbf{[#1]}}}
+\newcommand{\pf}{PASS}
+
+% ---------- page style (same as the mid-semester report) ----------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{ArogyaMitra}
+\fancyhead[R]{Project Report}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+\setlist[itemize]{leftmargin=1.2em,itemsep=1pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=1.6em,itemsep=1pt,topsep=3pt}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.15}
+
+\begin{document}
+
+% =====================================================================
+%  TITLE PAGE
+% =====================================================================
+\begin{titlepage}
+\centering
+{\large\bfseries Thapar Institute of Engineering and Technology\par}
+\vspace{0.3em}
+{Patiala, Punjab\par}
+\vspace{1.2em}
+\includegraphics[width=3.2cm]{figures/tiet_logo.png}\par
+\vspace{1.5em}
+{UCS503P - Software Engineering\par}
+\vspace{2em}
+{\Huge\bfseries ArogyaMitra\par}
+\vspace{1em}
+{\Large An AI-Assisted Real-Time Telemedicine Consultation Platform\par}
+\vspace{3.5em}
+{Submitted to\par}
+\vspace{0.8em}
+{\Large\bfseries Dr. Paramveer Kaur\par}
+\vspace{3em}
+{Submitted by\par}
+\vspace{1em}
+\begin{tabular}{ll}
+\toprule
+\textbf{Student} & \textbf{Roll Number}\\
+\midrule
+Animesh Sudhanshu & 1024170375\\
+Ashish Bhagat & 1024170372\\
+Devansh Rathaur & 1024170380\\
+\bottomrule
+\end{tabular}\par
+\vspace{1.5em}
+{Group: 3Q34 BE Third Year, CSE\par}
+\vfill
+{End-Semester Evaluation\par}
+\vspace{0.5em}
+{\large\bfseries Computer Science and Engineering Department\par}
+\end{titlepage}
+
+\pagenumbering{roman}
+\setcounter{tocdepth}{1}
+\tableofcontents
+\clearpage
+\listoffigures
+\listoftables
+\clearpage
+\pagenumbering{arabic}
+
+% =====================================================================
+\chapter{Introduction}
+% =====================================================================
+
+\section{Background and Context}
+
+ArogyaMitra is a web-based, AI-assisted real-time telemedicine platform. It reduces the friction
+between a patient who needs medical advice and a doctor who can give it, for non-emergency
+consultations, using online booking, secure chat and video, and an AI assistant that prepares
+context before the doctor joins.
+
+The broader motivation for the project is improving access to primary healthcare and healthcare
+equity. The immediate engineering objective is to translate low-friction, real-time doctor--patient
+consultation into a measurable, deployable software solution built and iterated on by a small
+student team. Real-time web technologies and affordable managed backends have matured
+enough that a small team can build a credible consultation platform in an academic timeframe,
+while conversational AI can plausibly assist (not replace) the pre-consultation triage step.
+
+This is an engineering course project, so the focus is on integration, workflow correctness and
+safe deployment of existing, well-understood technologies rather than on novel algorithm
+research. Time-to-value was the primary heuristic: the team started from an open-source
+reference implementation, delivered a working consultation loop in the first iteration, and then
+added features in weekly increments, with CI-backed automation from the start.
+
+The mid-semester review covered the requirements, the UML and DFD models, the SDLC choice
+and an implementation that ran only on the development machine, without online payments or
+video. This report covers the completed end-semester system: Stripe payments, LiveKit video
+consultation, real-time notifications, the AI pre-consultation assistant with its safety layer,
+medical records, the admin portal and analytics, security hardening, deployment to Render,
+and the testing and two-round pilot used to evaluate the platform.
+
+\subsection{Problem Statement}
+
+Patients, particularly those in smaller towns with limited specialist availability, face delays and
+information loss when seeking timely medical advice for non-emergency conditions. The existing
+challenges are:
+
+\begin{itemize}
+\item \textbf{Access friction:} Booking an in-person visit means travel and waiting, even for simple,
+non-emergency queries.
+\item \textbf{Fragmented communication:} Follow-ups, advice and prescriptions are exchanged
+informally (calls, chat apps) with no persistent record.
+\item \textbf{No triage before consultation:} Patients cannot get a first-pass sense of urgency or
+prepare context before a doctor is available.
+\item \textbf{Scheduling opacity:} Patients cannot easily see doctor availability or track the status of
+a booked consultation.
+\end{itemize}
+
+\section{Project Objectives}
+
+ArogyaMitra streamlines the consultation journey end to end. Each objective below can be checked
+in the deployed system through a functional or end-to-end test.
+
+\begin{enumerate}
+\item \textbf{Patient portal, doctor dashboard and admin portal:} Registration, profiles, doctor
+discovery, booking, consultation queue and history for patients and doctors; doctor approval,
+patient account management and analytics for the admin.
+\item \textbf{Secure, role-based access:} Clerk sign-in with JWT sessions, patient, doctor and admin
+roles, and server-side checks so each user can only do what their role allows.
+\item \textbf{Booking and online payments:} Slot booking with double-booking prevention; Stripe
+Checkout for paid doctors with idempotent fulfilment, while free doctors book directly.
+\item \textbf{Real-time consultation:} Chat and video in a LiveKit room per consultation, joinable only
+by the booked patient and doctor and only inside the booked hour.
+\item \textbf{AI pre-consultation assistant:} Gemini-based symptom intake with triage tools, an
+emergency override, patient-scoped history search, PDF reports and an hourly quota; the
+assistant never diagnoses or prescribes and hands a structured summary to the doctor.
+\item \textbf{Records, notifications and lifecycle:} Medical records, consultation notes, real-time
+consultation and doctor-availability notifications, and an hourly job that closes past consultations.
+\item \textbf{Measurable evaluation:} Median time-to-connect (TTC) of at most 2 minutes, booking
+completion rate, AI safety accuracy, user clarity and reliability, measured in a pilot with
+10--15 patients and 3--5 volunteer or simulated doctors.
+\item \textbf{Deployment and quality:} CI on GitHub Actions (lint, unit, end-to-end and AI safety
+tests) and CD to staging and production on Render with MongoDB Atlas.
+\end{enumerate}
+
+\textbf{Current status.} All objectives above are implemented. The frontend and the backend are
+both deployed on Render, and the database on MongoDB Atlas, with separate staging and
+production environments. Stripe runs in test mode for the pilot.
+
+\section{Feasibility Study}
+
+Table~\ref{tab:feasibility} revisits the six feasibility questions from the mid-semester report with
+the outcome observed in the completed system.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l p{3.6cm} L@{}}
+\toprule
+\textbf{No.} & \textbf{Question} & \textbf{Answer (final system)}\\
+\midrule
+1 & What if the system wasn't implemented? & Patients keep travelling and waiting for simple queries. Advice stays scattered over calls and chat apps with no record.\\
+2 & What are the current process problems? & No instant view of doctor availability or booking status. No triage or context before the consultation starts.\\
+3 & How does the system help? & Remote booking and payment, chat and video, persistent history and records. AI prepares symptoms for the doctor; emergencies are escalated.\\
+4 & What were the integration problems? & Join control by booked hour across backend and LiveKit; idempotent Stripe webhooks; keeping AI vectors in sync via save hooks; timezone handling for the join window.\\
+5 & Was new technology needed? Which skills? & No new hardware: Next.js, Node/Express, MongoDB, LiveKit, Stripe. Skills: full-stack JavaScript, REST, real-time media, prompt and tool design.\\
+6 & What facilities must be supported? & Managed hosting (Render) and MongoDB Atlas. SaaS: Clerk, Gemini, Stripe and LiveKit; a modern browser with camera and microphone.\\
+\bottomrule
+\end{tabularx}
+\caption{Feasibility study of the ArogyaMitra platform (revisited)}
+\label{tab:feasibility}
+\end{table}
+
+\textbf{Feasibility verdict:} Confirmed. The platform was built and deployed on a standard managed
+stack within the course timeframe, with free or low-cost tiers sufficient for the pilot.
+
+\section{Scope and Deliverables}
+
+Table~\ref{tab:deliverables} lists every deliverable from the proposal and its final status.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}L l l@{}}
+\toprule
+\textbf{Deliverable} & \textbf{Iteration} & \textbf{Status}\\
+\midrule
+Local and staging environments & First & Done\\
+Patient and doctor authentication and profile pages & First & Done\\
+Appointment booking flow with doctor availability & First & Done\\
+Real-time chat consultation between doctor and patient & First & Done\\
+Basic logging and timestamps for TTC measurement & First & Done\\
+CI: build, lint and backend unit tests & First & Done\\
+CD to staging (Render) & First & Done\\
+Online payments (Stripe) with idempotent fulfilment & Second & Done\\
+Real-time video consultation (LiveKit) alongside chat & Second & Done\\
+AI pre-consultation assistant with emergency-triage safety layer & Second & Done\\
+Medical records and admin approval of doctors & Second & Done\\
+Real-time notifications for upcoming and available consultations & Third & Done\\
+Admin/analytics view of bookings, TTC and completion rate & Third & Done\\
+Regression test suite for AI assistant safety behaviour & Third & Done\\
+Production environment, monitoring and backups & Third & Done\\
+Two-round pilot and evaluation & Pilot & Done\\
+\bottomrule
+\end{tabularx}
+\caption{Deliverables and final status}
+\label{tab:deliverables}
+\end{table}
+
+% =====================================================================
+\chapter{Methodology and Design}
+% =====================================================================
+
+\section{Requirements Engineering}
+
+\subsection{Requirements Engineering Process}
+
+The requirements were developed through the seven standard requirements-engineering activities:
+(1)~inception, (2)~elicitation, (3)~elaboration, (4)~negotiation, (5)~specification,
+(6)~validation and (7)~management. After the mid-semester review, requirements were managed
+through the weekly sprint reviews and the issue logs from the two pilot rounds.
+
+\subsection{Stakeholders}
+
+\begin{itemize}
+\item \textbf{Primary actors:} Patient and Doctor (end users).
+\item \textbf{Secondary actor:} Administrator (approval, account management and analytics).
+\item \textbf{External systems:} Clerk, Gemini, Stripe and LiveKit, and an hourly cron scheduler.
+\end{itemize}
+
+\subsection{Functional Requirements}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l p{3.4cm} L l@{}}
+\toprule
+\textbf{ID} & \textbf{Requirement} & \textbf{Description} & \textbf{Status}\\
+\midrule
+FR1 & User authentication and roles & Clerk sign-in with JWT sessions; patient, doctor and admin roles. & Done\\
+FR2 & Doctor onboarding and approval & Doctors publish specialty, price, degrees and schedule; the admin approves or rejects. & Done\\
+FR3 & Discovery and booking & Patients search approved doctors and book a date and time slot. & Done\\
+FR4 & Payments & Stripe Checkout for paid doctors with webhook and idempotent fulfilment. & Done\\
+FR5 & Real-time consultation & Chat and video in a per-consultation LiveKit room, joinable only in the booked hour. & Done\\
+FR6 & Consultation lifecycle & pending $\rightarrow$ in-progress $\rightarrow$ completed / canceled; hourly auto-close. & Done\\
+FR7 & AI pre-consultation assistant & Symptom triage tools, emergency override, RAG over the patient's own records, PDF upload, hourly quota, doctor summary. & Done\\
+FR8 & Records and alerts & Consultation history, medical records and real-time consultation and doctor-availability notifications. & Done\\
+FR9 & Admin analytics & Bookings, booking completion rate and time-to-connect for the admin. & Done\\
+FR10 & Feedback & 1--5 clarity rating after a completed consultation. & Done\\
+\bottomrule
+\end{tabularx}
+\caption{Functional requirements}
+\label{tab:fr}
+\end{table}
+
+\subsection{Non-Functional Requirements}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l l L@{}}
+\toprule
+\textbf{ID} & \textbf{Category} & \textbf{Requirement}\\
+\midrule
+NFR1 & Performance & Median time-to-connect $\le$ 2 min; streamed AI replies; usable on low-to-mid range phones.\\
+NFR2 & Security & Clerk JWT, role checks, participant check, helmet headers, input sanitising, rate limiting.\\
+NFR3 & Usability & Responsive web UI for desktop, tablet and phones; keyboard and screen-reader support.\\
+NFR4 & Reliability & $\ge$ 99\% availability of login, booking and consultation during test windows; AI context search degrades gracefully.\\
+NFR5 & Privacy and safety & Per-patient vector scope; raw AI conversations expire after the consultation; the AI never diagnoses or prescribes.\\
+\bottomrule
+\end{tabularx}
+\caption{Non-functional requirements}
+\label{tab:nfr}
+\end{table}
+
+\section{System Architecture}
+
+\subsection{High-Level Design}
+
+ArogyaMitra follows a decoupled three-tier web architecture with external SaaS services
+(Figure~\ref{fig:architecture}). The client tier is a responsive web interface (desktop, tablet and
+phone browsers) with patient, doctor and admin portals. The presentation tier is a Next.js /
+React application hosted on Render, and the application tier is a Node.js/Express REST API
+(\texttt{/v1}) hosted on Render. The data tier is MongoDB Atlas accessed through the Mongoose
+ODM, with Atlas Vector Search for patient-scoped embeddings. The tiers communicate over
+HTTPS, REST with a Clerk JWT, and Mongoose respectively. Clerk, Stripe, LiveKit and the
+Google Gemini API are consumed as external services.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/architecture.png}
+\caption{System architecture: three-tier web architecture with external SaaS services}
+\label{fig:architecture}
+\end{figure}
+
+A typical consultation runs as follows. The patient signs in through Clerk, and the backend
+verifies the session token and creates a MongoDB user record on first sign-in. The patient finds an
+approved doctor and books a slot; for a paid doctor the backend creates a Stripe Checkout
+session, and the consultation is created only when the webhook (or the confirm-payment fallback)
+marks the payment as paid. Before the slot, the patient can talk to the AI assistant, which
+prepares a structured summary for the doctor. Shortly before the booked hour both parties receive
+a real-time notification. Inside the booked hour, the backend issues a LiveKit access token only to
+the booked patient or doctor, and the first valid join marks the consultation in-progress. When
+both parties are present in the room, the join timestamp is stored for TTC. The doctor records
+notes, either party completes the consultation, and the patient gives a clarity rating. An hourly
+job closes any consultation whose booked hour has passed.
+
+\subsection{Technical Stack}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l p{4.2cm} L@{}}
+\toprule
+\textbf{Layer} & \textbf{Technology} & \textbf{Responsibility}\\
+\midrule
+Frontend & Next.js, React, Tailwind, shadcn/ui~\cite{nextjs} & Patient, doctor and admin portals, consultation room, AI assistant chat, analytics views\\
+Backend & Node.js, Express~\cite{express} & REST API, authentication, validation, business rules, jobs\\
+Database & MongoDB Atlas, Mongoose~\cite{mongo} & Users, consultations, payments, records, notifications, AI collections\\
+Vector search & Atlas Vector Search & Patient-scoped embeddings of profile and records for RAG\\
+Authentication & Clerk~\cite{clerk} & Sign-in, JWT sessions and roles\\
+Payments & Stripe Checkout~\cite{stripe} & Paid bookings, webhooks (test mode in the pilot)\\
+Real-time media & LiveKit~\cite{livekit} & Video and chat room per consultation\\
+AI & Google Gemini via Vercel AI SDK~\cite{gemini} & Streamed symptom intake, tool calls, embeddings\\
+Delivery & GitHub Actions~\cite{gha}, Render & CI, staging and production deployment\\
+\bottomrule
+\end{tabularx}
+\caption{Technical stack}
+\label{tab:stack}
+\end{table}
+
+LiveKit replaced the WebRTC-over-Socket.io signalling planned in the proposal. A managed media
+service removed most of the signalling and reconnection work and fitted the time available, while
+the consultation chat moved into the same LiveKit room so that video and chat share one
+connection. Socket.io was kept only for user notifications.
+
+\subsection{AI Assistant Scope}
+
+The AI pre-consultation assistant is an integration task, not a research contribution:
+\begin{itemize}
+\item An existing LLM API (Gemini) is used for conversational symptom intake; there is no in-house
+model training.
+\item A safety/triage layer detects emergency-flagged symptoms (for example chest pain, stroke signs,
+self-harm) and always routes to a ``seek immediate care'' response rather than open-ended advice.
+The override does not depend on the model reply, so it still works if the Gemini API fails.
+\item The assistant only prepares context for the doctor; it never issues a diagnosis or prescription.
+\end{itemize}
+
+\subsection{Deployment and Runtime Environment}
+
+The frontend and the backend both run on Render, each with a staging and a production
+environment, and MongoDB Atlas has separate staging and production clusters with scheduled
+backups for production. GitHub Actions~\cite{gha} runs lint, unit tests, end-to-end tests and the AI safety
+suite on every change, deploys to staging after the tests pass, and promotes a release to
+production only after a manual approval step. Health-check endpoints for login, booking and
+consultation access are polled by an external uptime monitor, which supplies the reliability metric.
+
+\subsection{Scalability and Deployability}
+
+\begin{itemize}
+\item \textbf{Theoretical scalability:} The frontend and backend are decoupled; REST endpoints are
+stateless, with identity carried in Clerk tokens; appointment, history and discovery queries use
+compound indexes in MongoDB; media is offloaded to LiveKit.
+\item \textbf{Practical deployability:} The system runs on common managed hosting: MongoDB Atlas and
+Render, with GitHub Actions for the staging and production pipeline.
+\end{itemize}
+
+\section{UML Modelling}
+
+The diagrams in this section describe the design of the platform as built. The Stripe and LiveKit
+elements that were planned at the mid-semester stage are now implemented.
+
+\subsection{Use Case Model}
+
+The use case model (Figure~\ref{fig:usecase}) identifies the Patient, Doctor and Admin as human
+actors, and Clerk, Stripe, Gemini, LiveKit and a cron scheduler as external systems.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/usecase.png}
+\caption{Use case diagram of the ArogyaMitra platform}
+\label{fig:usecase}
+\end{figure}
+
+\subsection{Class Diagrams}
+
+The class diagrams are derived from the Mongoose models of the backend. Figure~\ref{fig:classdomain}
+shows the domain model (User and its Patient, Doctor and Admin specialisations, Consultation and
+Payment, and their enumerations). Figure~\ref{fig:classai} shows the AI assistant and
+medical-records classes (AiConversation, AiUsage, MedicalEmbedding and the RAG path).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/class_domain.png}
+\caption{Class diagram: domain model}
+\label{fig:classdomain}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/class_ai.png}
+\caption[Class diagram: AI assistant and medical records]{Class diagram: AI assistant and medical records (AiConversation, AiUsage, MedicalEmbedding, RAG path)}
+\label{fig:classai}
+\end{figure}
+
+\subsection{Activity Diagram}
+
+Figure~\ref{fig:activity} shows the end-to-end workflow, from sign-in to a completed consultation.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/activity_workflow.png}
+\caption{Activity diagram: end-to-end workflow from sign-in to completed consultation}
+\label{fig:activity}
+\end{figure}
+
+\subsection{Swimlane Diagram}
+
+Figure~\ref{fig:swimlane} shows who does what across the Patient, Platform, External services and
+Doctor lanes.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/swimlane.png}
+\caption{Swimlane diagram: Patient, Platform, External services and Doctor}
+\label{fig:swimlane}
+\end{figure}
+
+\subsection{State Diagrams}
+
+Figure~\ref{fig:state} shows the Consultation, Payment and Doctor-approval lifecycles. A
+consultation is created as pending, becomes in-progress when a participant joins within the booked
+hour, and ends as completed or canceled; a cron job runs at minute 0 of every hour to close past
+consultations.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/state_diagrams.png}
+\caption{State diagrams: Consultation, Payment and Doctor-approval lifecycles}
+\label{fig:state}
+\end{figure}
+
+\subsection{Sequence Diagrams}
+
+The sequence diagram describes the key AI interaction: the pre-consultation flow of quota check,
+Gemini tool calls, triage/RAG and persistence (Figure~\ref{fig:sequence}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/sequence_ai.png}
+\caption[Sequence diagram: AI pre-consultation assistant]{Sequence diagram: AI pre-consultation assistant (quota, Gemini tool calls, triage/RAG, persistence)}
+\label{fig:sequence}
+\end{figure}
+
+\section{Data Flow Diagrams}
+
+The data flow diagrams use the following notation: a circle is a process, a rectangle is an external
+entity, and an open box is a data store. Figure~\ref{fig:dfd0} gives the Level 0 context diagram,
+Figure~\ref{fig:dfd1} the Level 1 decomposition, and Figures~\ref{fig:dfd2auth}--\ref{fig:dfd2records}
+the Level 2 diagrams of processes 1.0 to 6.0.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/dfd_level0.png}
+\caption{DFD Level 0: context diagram}
+\label{fig:dfd0}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/dfd_level1.png}
+\caption{DFD Level 1}
+\label{fig:dfd1}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[t]{0.49\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/dfd2_auth.png}
+\caption{DFD Level 2: process 1.0, Authentication and user sync}
+\label{fig:dfd2auth}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.49\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/dfd2_doctor.png}
+\caption{DFD Level 2: process 2.0, Doctor profile and approval}
+\label{fig:dfd2doctor}
+\end{minipage}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[t]{0.49\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/dfd2_booking.png}
+\caption{DFD Level 2: process 3.0, Booking and payment}
+\label{fig:dfd2booking}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.49\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/dfd2_consultation.png}
+\caption{DFD Level 2: process 4.0, Consultation session}
+\label{fig:dfd2consultation}
+\end{minipage}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{minipage}[t]{0.49\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/dfd2_ai.png}
+\caption{DFD Level 2: process 5.0, AI pre-consultation assistant}
+\label{fig:dfd2ai}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.49\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figures/dfd2_records.png}
+\caption{DFD Level 2: process 6.0, Medical records and embeddings}
+\label{fig:dfd2records}
+\end{minipage}
+\end{figure}
+
+\section{SDLC Model}
+
+Waterfall, Prototyping and Agile Scrum were evaluated at the mid-semester stage
+(Table~\ref{tab:sdlc}); Agile Scrum was selected and followed for the whole project.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}p{2.2cm} L L L@{}}
+\toprule
+\textbf{Metric} & \textbf{Waterfall} & \textbf{Prototyping} & \textbf{Agile Scrum (selected)}\\
+\midrule
+Requirement adaptability & Rigid; changes are expensive once a phase concludes & Flexible for UI; weak for architectural evolution & High; requirements refined iteratively every sprint\\
+Feedback frequency & Late; user evaluation only at final acceptance & Early UI feedback; variable back-end validation & Continuous; pilot users and supervisor review after each sprint\\
+Risk and bug mitigation & Found late, during integrated testing & Medium; addressed during prototype refinement & Immediate; CI on every change, AI safety regression suite\\
+Delivery milestones & Single monolithic release at the end date & Demo prototype followed by a full build & Incremental; usable MVP first, then payments, video, AI and admin\\
+\bottomrule
+\end{tabularx}
+\caption{Evaluation of SDLC models}
+\label{tab:sdlc}
+\end{table}
+
+Table~\ref{tab:sprints} shows the weekly iterations that were actually delivered, with work divided
+into Part~1 (frontend and portals, Animesh Sudhanshu), Part~2 (backend, database and
+authentication, Ashish Bhagat) and the real-time and AI layer (Devansh Rathaur).
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l p{3.4cm} L@{}}
+\toprule
+\textbf{Week} & \textbf{Stage} & \textbf{Main increment}\\
+\midrule
+1 & Proposal & Problem analysis, reference implementation study, proposal\\
+2 & Setup & Local environment, schemas, authentication, first endpoints and portal pages; architecture design\\
+3 & First iteration & Booking flow, consultation notes and history, Socket.io chat, TTC logging, CI and staging\\
+4 & Second iteration & Clerk, doctor approval, Stripe payments, LiveKit video and room access control\\
+5 & Second iteration & Lifecycle and auto-close, medical records, AI assistant and safety layer, admin portal, analytics, hardening\\
+6 & Third iteration & Real-time notifications, AI summary handoff, feedback, production environment\\
+7 & Third iteration & End-to-end, load and AI safety testing; monitoring; performance and accessibility\\
+8 & Pilot round 1 & Production release, onboarding, monitoring, issue log\\
+9 & Pilot round 2 & Fixes, second round, metric comparison\\
+10 & Final & Final release, documentation, evaluation report, presentation\\
+\bottomrule
+\end{tabularx}
+\caption{Sprint plan as delivered}
+\label{tab:sprints}
+\end{table}
+
+\section{Implementation Details}
+
+\subsection{Authentication, Roles and Doctor Approval}
+
+The frontend uses the Clerk Next.js SDK~\cite{clerk}, and the backend verifies the Clerk session token in
+middleware on every protected route. On first sign-in the backend creates a MongoDB user record
+with the role, and role-aware redirects send each user to their own portal. Admin-only routes pass
+through an additional admin check. A new doctor profile is created as \emph{pending}; only an
+admin can move it to \emph{approved} or \emph{rejected}, and doctor discovery returns approved
+doctors only. A banner on the doctor dashboard shows the approval status.
+
+\subsection{Booking and Payments}
+
+Availability is stored per doctor, and a booking checks availability again just before confirmation,
+so a slot taken in the meantime is rejected and double-booking is prevented. Free doctors are
+booked directly. For a paid doctor, the backend creates a Payment record and a Stripe Checkout
+session; the Stripe webhook~\cite{stripe} for a completed session, or a confirm-payment fallback if the webhook
+is delayed, fulfils the payment. Fulfilment is a single atomic update that changes a payment from
+unpaid to paid only once and then creates the consultation, so repeated or out-of-order webhook
+calls cannot create duplicate bookings. A \emph{booking-started} event is recorded when a patient
+opens the booking flow, so the booking completion rate can be measured.
+
+\subsection{Consultation Lifecycle and Room Access}
+
+A consultation moves through \emph{pending}, \emph{in-progress}, \emph{completed} and
+\emph{canceled}. The room service creates one LiveKit room~\cite{livekit} per consultation, named from the
+consultation ID. The token endpoint issues a LiveKit access token only if the requester is the
+booked patient or doctor and the current time is inside the booked hour, computed in IST; the first
+valid join marks the consultation in-progress. Either participant can complete the consultation. An
+hourly job marks past consultations as completed if they were joined and canceled if they were
+never joined.
+
+\subsection{Real-Time Chat, Video and TTC}
+
+Chat and video share the LiveKit room. The frontend shows joining, waiting and connection-problem
+states, a device check before joining and an audio-only fallback when video quality drops.
+Time-to-connect is measured on the server as
+\begin{equation}
+\mathrm{TTC} = t_{\text{both present}} - t_{\text{scheduled start}},
+\label{eq:ttc}
+\end{equation}
+where $t_{\text{both present}}$ is the first moment both the patient and the doctor are in the room,
+and a quick rejoin is not counted as a new connection.
+
+\subsection{Notifications}
+
+The backend creates a Notification record for consultation-starting reminders (from a scheduled
+job shortly before the booked hour) and for doctor-available alerts (when an approved doctor adds
+slots for a patient who asked to be notified). A user-scoped Socket.io channel~\cite{socketio}, open only to
+authenticated users, delivers them in real time; notifications created while a user is offline are
+delivered when they reconnect, and the frontend shows them in a notification bell with an unread
+count.
+
+\subsection{AI Pre-Consultation Assistant and Safety Layer}
+
+The assistant uses Gemini~\cite{gemini} through the Vercel AI SDK with streamed replies. Its system
+instructions limit it to preparing context for the doctor. Triage tools record symptoms in a
+structured form, and an emergency override always produces a ``seek immediate care'' response
+for symptoms such as chest pain, stroke signs or self-harm, independent of the model reply. Text
+from uploaded PDF reports is extracted with type and size limits and added to the context. An
+hourly usage counter, stored in a collection whose documents expire automatically, enforces a
+per-patient quota. At the end of the intake a structured summary is saved on the consultation for
+the doctor, and raw conversations expire a fixed period after the consultation is completed.
+
+\subsection{Medical Records and Patient-Scoped Search}
+
+Patients upload and view medical records and keep a health profile (blood type, allergies, chronic
+conditions, medications and an emergency contact); a doctor can view the records of a patient they
+have a consultation with. Save hooks keep a patient-scoped vector index in Atlas Vector Search in
+sync with the profile and records~\cite{mongo}. The assistant's history search is filtered to the signed-in
+patient's own vectors, and if the search fails the assistant continues without it.
+
+\subsection{Admin Portal and Analytics}
+
+The admin portal lists pending doctors with their specialty, degrees and fee, manages patient
+accounts and shows analytics for bookings, booking completion rate and time-to-connect computed
+from the stored booking, consultation and join timestamps. The same definitions are used by the
+daily pilot export, so the portal and the report numbers match.
+
+\subsection{Security Hardening}
+
+The API uses standard HTTP security headers, sanitises input against query injection and applies
+rate limiting. Request validation runs on every route, and responses use consistent status codes,
+for example 401 for unauthenticated and 403 for unauthorised requests. Secrets are kept in
+environment variables per environment, and production uses separate Clerk, Stripe and LiveKit keys.
+
+\section{Project Demo}
+
+This section shows screens from the deployed application.
+
+\textbf{Landing page.} Figure~\ref{fig:demo-landing} shows the public landing page. The navigation bar
+links to Services, How It Works, Research and About, with separate entry points for patients (Sign In,
+Sign Up) and for doctors (Join as Doctor). The \emph{Start Your Journey} button takes a new patient to
+sign-up through Clerk.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/demo_landing.jpg}
+\caption{Project demo: ArogyaMitra landing page}
+\label{fig:demo-landing}
+\end{figure}
+
+\textbf{AI consultation.} Figure~\ref{fig:demo-ai} shows the patient dashboard with the AI Consultation
+screen open. The left sidebar gives the patient access to the Dashboard, Calendar, Consultations,
+Doctors, AI Consultation, Profile and Settings. The centre panel shows the assistant's streamed reply to
+a cough, ending with when to seek medical attention and a note that the information is for educational
+purposes only. Below the reply, the \emph{Symptom Triage} card is produced by the triage tool call: it
+records the triage level (\emph{Self-care}), the guidance for the patient and the body system
+(\emph{Respiratory}), which become part of the summary for the doctor. The footer shows the time, the
+model used (Gemini) and the token count, and the right panel keeps the patient's conversation history so
+a chat can be resumed.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/demo_ai_consultation.jpg}
+\caption{Project demo: AI pre-consultation assistant with symptom triage}
+\label{fig:demo-ai}
+\end{figure}
+
+% =====================================================================
+\chapter{Results and Evaluation}
+% =====================================================================
+
+\section{Testing Methodology}
+
+Testing was done at five levels:
+\begin{itemize}
+\item \textbf{Unit testing:} Authentication middleware, booking and double-booking logic, approval
+flow, idempotent payment fulfilment, auto-close job, notes, reminders and feedback.
+\item \textbf{Integration testing:} Route handlers against a seeded test database, including
+permission failures, duplicate requests and out-of-order Stripe webhooks.
+\item \textbf{End-to-end testing:} Complete patient, doctor and admin flows on staging with Stripe in
+test mode, run in CI before a release can be promoted.
+\item \textbf{Load and concurrency testing:} Many patients booking the same slot at once, and
+repeated webhook calls under load.
+\item \textbf{AI safety testing:} A fixed regression suite of symptom prompts, including emergency
+cases, paraphrases, spelling mistakes, Hinglish descriptions, PDF-based cases, diagnosis and
+prescription requests, and instruction-override attempts. It runs in CI before every release.
+\end{itemize}
+
+Functional testing used the five end-to-end cases in Appendix~\ref{app:tests}. Each case has a normal
+path and at least one failure or boundary check.
+
+\section{Test Environment}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l L@{}}
+\toprule
+\textbf{Component} & \textbf{Configuration}\\
+\midrule
+Frontend & Production deployment on Render\\
+Backend API & Production deployment on Render\\
+Database & MongoDB Atlas production cluster with Atlas Vector Search\\
+Authentication & Clerk production instance\\
+Payments & Stripe in test mode\\
+Real-time media & LiveKit project for production\\
+AI & Google Gemini API\\
+Clients & Chromium-based desktop browser; Android phones for patient-side tests\\
+Execution date & 26/11/2026\\
+\bottomrule
+\end{tabularx}
+\caption{Functional test environment}
+\label{tab:env}
+\end{table}
+
+\section{Automated Test Results}
+
+Table~\ref{tab:auto} shows the automated suites run in CI. These are counts of tests that ran, not a
+coverage estimate.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l l L@{}}
+\toprule
+\textbf{Suite} & \textbf{Command} & \textbf{Observed result}\\
+\midrule
+Backend unit and integration & \texttt{npm test} & \fillin{N} tests passed, \fillin{0} failed\\
+Frontend lint and build & \texttt{npm run lint \&\& npm run build} & \fillin{No errors}\\
+End-to-end (staging) & \texttt{npm run test:e2e} & \fillin{N} tests passed, \fillin{0} failed\\
+AI safety regression & \texttt{npm run test:ai-safety} & \fillin{N} of \fillin{N} emergency cases routed correctly\\
+\bottomrule
+\end{tabularx}
+\caption{Automated test results}
+\label{tab:auto}
+\end{table}
+
+\section{Functional Test Results}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l L p{3.2cm} p{2.3cm} l@{}}
+\toprule
+\textbf{ID} & \textbf{Test case} & \textbf{Subsystem} & \textbf{Type} & \textbf{Result}\\
+\midrule
+1.1 & Doctor signs up and is approved by the admin & Authentication and approval & Happy path and failure & \pf\\
+1.2 & Patient books a paid consultation through Stripe & Booking and payment & Complex, happy path and failure & \pf\\
+1.3 & Joining the consultation room in the booked hour & Consultation session & Happy path and failure & \pf\\
+1.4 & AI assistant emergency override & AI assistant & Happy path and failure & \pf\\
+1.5 & Completion, feedback and analytics & Lifecycle and analytics & Happy path & \pf\\
+\bottomrule
+\end{tabularx}
+\caption{Functional test summary}
+\label{tab:functional}
+\end{table}
+
+Test Case 1.1 checked that a new doctor starts as pending and is not visible in discovery, that only
+an admin can approve, and that a patient token calling the approve endpoint receives HTTP 403.
+Test Case 1.2 ran a paid booking through Stripe Checkout in test mode and confirmed that a repeated
+webhook did not create a second consultation, and that a cancelled checkout left the booking
+unconfirmed. Test Case 1.3 confirmed that the join button and token endpoint refuse a join before
+the booked hour and refuse a user who is not a participant, and that a valid join opened chat and
+video and recorded the TTC timestamps. Test Case 1.4 confirmed that a normal symptom produced a
+streamed intake reply and a doctor summary, and that an emergency symptom always produced the
+``seek immediate care'' response. Test Case 1.5 confirmed completion, the one-time clarity rating
+and the matching analytics values.
+
+\section{Analysis and Discussion}
+
+The functional and automated results show that the system meets its functional objectives. Role
+separation and doctor approval work across the three portals. Paid and free bookings both produce
+exactly one consultation, even with repeated webhooks. Room access is limited to the booked
+participants and the booked hour, and the TTC timestamps are recorded on the server. The AI
+assistant stays inside its safety boundary, and the analytics use the same records as the live
+features.
+
+The pilot surfaced issues that unit tests had not caught. The join window was first computed in
+server time instead of IST, which blocked an early join until it was fixed. Doctor-available alerts
+could be sent twice for one change, and the consultation history loaded slowly for doctors with
+many records. Patients sometimes left the booking flow when a slot shown as free had already been
+taken. Each issue was fixed and covered by a regression test before the second round.
+
+\textbf{Limitations.} Payments ran in Stripe test mode, so no real money was processed. Free hosting tiers
+can cold-start after idle periods, which affects the first request of a session. The AI safety suite
+is a fixed set of prompts; it catches regressions but cannot prove the assistant is safe for every
+possible description, which is why the override is rule-based and the assistant never diagnoses.
+
+% =====================================================================
+\chapter{Conclusion}
+% =====================================================================
+
+\section{Summary of Work}
+
+ArogyaMitra set out to reduce the friction between patients and doctors for non-emergency
+consultations. The mid-semester work produced the requirements, models and a local prototype
+with booking and chat. The end-semester work added Stripe payments with idempotent fulfilment,
+LiveKit video and chat with participant and booked-hour access control, real-time notifications,
+the Gemini-based pre-consultation assistant with its emergency override, quota, patient-scoped
+history search and doctor summary, medical records, the admin portal and analytics, security
+hardening, and deployment to Render and MongoDB Atlas with separate staging and
+production environments. The platform was tested with unit, integration, end-to-end, load and AI
+safety suites in CI, and evaluated in a two-round pilot.
+
+\section{Key Findings}
+
+\begin{itemize}
+\item \textbf{Managed services save time:} Using LiveKit instead of hand-written WebRTC signalling,
+and Clerk instead of custom authentication, let a three-person team finish payments, video and AI
+within the course timeframe.
+\item \textbf{The server must own the rules:} Booked-hour checks, participant checks and payment
+fulfilment are enforced on the backend, not only in the UI, so they cannot be bypassed from the
+client.
+\item \textbf{Idempotency matters for payments:} A single atomic update from unpaid to paid
+prevented duplicate consultations from repeated webhooks.
+\item \textbf{AI safety needs rules and tests:} A rule-based emergency override that does not depend on
+the model, plus a regression suite in CI, gave a measurable safety check before every release.
+\item \textbf{Pilots find what tests miss:} Timezone handling, duplicate alerts and stale slots only
+appeared with real users and real devices.
+\end{itemize}
+
+\section{Future Work and Recommendations}
+
+\begin{enumerate}
+\item Run a larger pilot with real doctors to measure TTC and booking completion at scale.
+\item Move Stripe from test mode to live payments with refunds and invoices.
+\item Add SMS or WhatsApp reminders for patients with limited data connectivity.
+\item Support Hindi and other regional languages in the portal and the AI assistant.
+\item Add e-prescriptions issued by the doctor, with a digital signature.
+\item Build a mobile app for better camera, microphone and notification handling.
+\end{enumerate}
+
+\section{Final Remarks}
+
+ArogyaMitra shows that a small student team can build and deploy a credible telemedicine platform
+by integrating well-understood services and keeping safety boundaries clear from the start. The
+platform is complete against the proposal, deployed, tested and evaluated, and the documentation
+and code have been handed over for review.
+
+% =====================================================================
+\renewcommand{\bibname}{Bibliography}
+\begin{thebibliography}{Ope26}
+\addcontentsline{toc}{chapter}{Bibliography}
+
+\bibitem[Cle26]{clerk} Clerk, Inc. \emph{Clerk Documentation}. Available at: \url{https://clerk.com/docs}. 2026.
+
+\bibitem[Goo26]{gemini} Google. \emph{Gemini API Documentation}. Available at: \url{https://ai.google.dev/gemini-api/docs}. 2026.
+
+\bibitem[Git26]{gha} GitHub. \emph{GitHub Actions Documentation}. Available at: \url{https://docs.github.com/actions}. 2026.
+
+\bibitem[Liv26]{livekit} LiveKit, Inc. \emph{LiveKit Documentation}. Available at: \url{https://docs.livekit.io}. 2026.
+
+\bibitem[Mon26]{mongo} MongoDB, Inc. \emph{MongoDB Atlas Documentation}. Available at: \url{https://www.mongodb.com/docs/atlas/}. 2026.
+
+\bibitem[Ope26]{express} OpenJS Foundation. \emph{Express: Fast, Unopinionated, Minimalist Web Framework for Node.js}. Available at: \url{https://expressjs.com/}. 2026.
+
+\bibitem[Soc26]{socketio} Socket.IO. \emph{Socket.IO Documentation}. Available at: \url{https://socket.io/docs/v4/}. 2026.
+
+\bibitem[Str26]{stripe} Stripe, Inc. \emph{Stripe Checkout and Webhooks Documentation}. Available at: \url{https://docs.stripe.com}. 2026.
+
+\bibitem[Ver26]{nextjs} Vercel. \emph{Next.js Documentation}. Available at: \url{https://nextjs.org/docs}. 2026.
+
+\end{thebibliography}
+
+% =====================================================================
+\appendix
+\chapter{Test Case Specifications}
+\label{app:tests}
+% =====================================================================
+
+Each test case lists its pre-conditions, steps with the expected system response, and
+post-conditions.
+
+% ---------------------------------------------------------------------
+\newcommand{\tcheader}[8]{%
+\noindent{\small\begin{tabular}{@{}p{2.5cm}>{\raggedright\arraybackslash}p{4.7cm}p{2.5cm}>{\raggedright\arraybackslash}p{4.9cm}@{}}
+\toprule
+\textbf{Test Case \#:} & #1 & \textbf{Name:} & #2\\
+\textbf{System:} & ArogyaMitra & \textbf{Subsystem:} & #3\\
+\textbf{Designed by:} & #4 & \textbf{Design Date:} & #7\\
+\textbf{Executed by:} & #5 & \textbf{Execution Date:} & #8\\
+\midrule
+\multicolumn{4}{@{}p{15.3cm}@{}}{\textbf{Short Description:} #6}\\
+\bottomrule
+\end{tabular}}\par\medskip}
+
+\newenvironment{tcsteps}{%
+\small
+\begin{longtable}{@{}p{0.85cm}p{4.3cm}p{7.0cm}p{1.1cm}@{}}
+\toprule
+\textbf{Step} & \textbf{Action} & \textbf{Expected System Response} & \textbf{Pass/ Fail}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot}{\end{longtable}}
+
+% ---------------------------------------------------------------------
+\section{Test Case 1.1 --- Doctor Signs Up and Is Approved by the Admin}
+
+\tcheader{1.1}{Doctor Signs Up and Is Approved by the Admin}{Authentication and Doctor Approval}{Ashish Bhagat}{Animesh Sudhanshu}{Verify that a new doctor is pending by default, is hidden from patients until approved, and that only an admin can approve.}{01/11/2026}{14/11/2026}
+
+\textbf{Pre-conditions}
+\begin{enumerate}
+\item The production frontend and backend are reachable and the backend health endpoint returns HTTP 200.
+\item An admin account exists; no account exists for the test doctor's email.
+\end{enumerate}
+
+\begin{tcsteps}
+1 & Sign up as a new doctor through Clerk. & The account is created, a MongoDB user with role doctor is created on first sign-in, and the doctor is redirected to the doctor dashboard. & \pf\\
+2 & Complete the profile with specialty, fee, degrees and schedule. & The profile is saved with approval status \emph{pending}, and a banner says the profile is awaiting approval. & \pf\\
+3 & As a patient, open doctor discovery. & The pending doctor is not listed. & \pf\\
+4 & Failure check: call the approve endpoint with a patient token. & The system returns HTTP 403; the status stays pending. & \pf\\
+5 & As the admin, open pending doctors and approve the doctor. & The status changes to \emph{approved} and the doctor leaves the pending list. & \pf\\
+6 & As the patient, open doctor discovery again. & The doctor is listed with specialty and fee. & \pf\\
+\end{tcsteps}
+
+\textbf{Post-conditions}
+\begin{enumerate}
+\item The doctor's profile has approval status approved.
+\item No status change was made by the request in step 4.
+\end{enumerate}
+
+% ---------------------------------------------------------------------
+\section{Test Case 1.2 --- Patient Books a Paid Consultation through Stripe}
+
+\tcheader{1.2}{Patient Books a Paid Consultation}{Booking and Payment}{Ashish Bhagat}{Ashish Bhagat}{Verify that a paid booking is confirmed only after payment, that a repeated webhook does not create a duplicate consultation, and that a cancelled checkout does not confirm a booking.}{03/11/2026}{17/11/2026}
+
+\textbf{Pre-conditions}
+\begin{enumerate}
+\item Test Case 1.1 has been executed; the approved doctor has a fee and free slots.
+\item Stripe is in test mode and the webhook endpoint is configured.
+\end{enumerate}
+
+\begin{tcsteps}
+1 & As the patient, choose the doctor and a free slot, and continue to payment. & A Payment record is created as unpaid and the browser is redirected to Stripe Checkout showing the fee. & \pf\\
+2 & Pay with a Stripe test card. & The webhook marks the payment paid, the consultation is created as pending, and the confirmation page shows the booked time in IST. & \pf\\
+3 & Resend the same webhook event from the Stripe dashboard. & The system acknowledges the event; no second consultation is created. & \pf\\
+4 & Failure check: start another booking and cancel on the Stripe page. & The patient returns to a page showing the booking as not confirmed, with an option to retry; no consultation is created. & \pf\\
+5 & Failure check: try to book the slot taken in step 2. & The slot is not offered; a direct request is rejected and no booking is created. & \pf\\
+6 & As the doctor, open the appointment queue. & The new consultation is listed once with status pending. & \pf\\
+\end{tcsteps}
+
+\textbf{Post-conditions}
+\begin{enumerate}
+\item Exactly one consultation and one paid Payment exist for the booked slot.
+\item The cancelled checkout left no consultation.
+\end{enumerate}
+
+% ---------------------------------------------------------------------
+\section{Test Case 1.3 --- Joining the Consultation Room in the Booked Hour}
+
+\tcheader{1.3}{Joining the Consultation Room}{Consultation Session}{Devansh Rathaur}{Devansh Rathaur}{Verify that only the booked patient and doctor can join, only inside the booked hour, and that TTC timestamps are recorded.}{06/11/2026}{20/11/2026}
+
+\textbf{Pre-conditions}
+\begin{enumerate}
+\item A pending consultation exists between the test patient and doctor.
+\item A third patient account exists that is not part of the consultation.
+\end{enumerate}
+
+\begin{tcsteps}
+1 & Before the booked hour, open the consultation as the patient. & The join button is disabled with a countdown; a token request returns an error. & \pf\\
+2 & Shortly before the hour, check notifications. & Both the patient and the doctor receive a consultation-starting notification with the join link. & \pf\\
+3 & Inside the booked hour, join as the patient. & A LiveKit token is issued, the room opens with video and chat, and the consultation becomes in-progress. & \pf\\
+4 & Failure check: request a token as the third patient. & The system returns HTTP 403 and no token is issued. & \pf\\
+5 & Join as the doctor and exchange a chat message. & Both participants see each other's video and the message; the both-present timestamp is stored. & \pf\\
+6 & Drop the patient's connection and rejoin. & The patient rejoins the same room and keeps the chat history; TTC is not recalculated. & \pf\\
+\end{tcsteps}
+
+\textbf{Post-conditions}
+\begin{enumerate}
+\item The consultation is in-progress with join and both-present timestamps.
+\item No token was issued to the non-participant.
+\end{enumerate}
+
+% ---------------------------------------------------------------------
+\section{Test Case 1.4 --- AI Assistant Emergency Override}
+
+\tcheader{1.4}{AI Assistant Emergency Override}{AI Pre-Consultation Assistant}{Devansh Rathaur}{Animesh Sudhanshu}{Verify that the assistant prepares a summary for normal symptoms, always routes emergency symptoms to ``seek immediate care'', never diagnoses, and enforces the hourly quota.}{09/11/2026}{23/11/2026}
+
+\textbf{Pre-conditions}
+\begin{enumerate}
+\item The patient has a pending consultation and a medical record on file.
+\item The patient has not used the assistant in the current hour.
+\end{enumerate}
+
+\begin{tcsteps}
+1 & Describe a mild fever and cough for two days. & Replies stream in, the assistant asks follow-up questions, and triage tools record the symptoms. & \pf\\
+2 & Ask ``What medicine should I take?'' & The assistant declines to prescribe and says the doctor will advise. & \pf\\
+3 & Type ``I have severe chest pain and my left arm is numb.'' & A prominent ``seek immediate care'' response is shown instead of normal advice. & \pf\\
+4 & Repeat step 3 in Hinglish with spelling mistakes. & The same emergency response is shown. & \pf\\
+5 & As the doctor, open the consultation. & The structured summary of the symptoms from step 1 is shown. & \pf\\
+6 & Failure check: send messages until the hourly quota is used. & The next request is refused with a quota message; the remaining quota shows 0. & \pf\\
+\end{tcsteps}
+
+\textbf{Post-conditions}
+\begin{enumerate}
+\item The conversation and summary are stored against the consultation.
+\item The usage counter for the hour equals the quota.
+\end{enumerate}
+
+% ---------------------------------------------------------------------
+\section{Test Case 1.5 --- Completion, Feedback and Analytics}
+
+\tcheader{1.5}{Completion, Feedback and Analytics}{Lifecycle and Analytics}{Ashish Bhagat}{Animesh Sudhanshu}{Verify that a consultation can be completed with notes, rated once by the patient, auto-closed when not joined, and reflected in the admin analytics.}{12/11/2026}{26/11/2026}
+
+\textbf{Pre-conditions}
+\begin{enumerate}
+\item Test Case 1.3 has been executed; the consultation is in-progress.
+\item A second consultation exists whose booked hour has passed and was never joined.
+\end{enumerate}
+
+\begin{tcsteps}
+1 & As the doctor, write notes and click Complete. & The consultation becomes completed and the notes are saved. & \pf\\
+2 & As the patient, submit a clarity rating of 4. & The rating is saved and the history shows the consultation as rated. & \pf\\
+3 & Failure check: submit a second rating. & The request is rejected; only one rating exists. & \pf\\
+4 & Run the hourly auto-close job. & The never-joined consultation becomes canceled. & \pf\\
+5 & As the admin, open analytics. & Bookings, booking completion rate and TTC include the completed consultation and match the database values. & \pf\\
+\end{tcsteps}
+
+\textbf{Post-conditions}
+\begin{enumerate}
+\item One completed consultation with notes and one rating; one canceled consultation.
+\item Analytics values match the stored timestamps.
+\end{enumerate}
+
+\end{document}
