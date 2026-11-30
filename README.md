@@ -6,13 +6,11 @@ It's built with Next.js, Express, MongoDB, Clerk, LiveKit, Stripe and Gemini.
 
 **[Live demo](https://arogyamitra-frontend-g48g.onrender.com/)**: the sign-in page lists a demo patient and a demo doctor account, so you can try both sides without signing up.
 
-![Landing page](<img width="3148" height="1722" alt="image" src="https://github.com/user-attachments/assets/9223a857-6ed2-4aa6-bf1e-667ba4080448" />)
 
 ## Table of Contents
 
 - [What's included](#whats-included)
 - [Features](#features)
-- [Screenshots](#screenshots)
 - [Tech stack](#tech-stack)
 - [Getting started](#getting-started)
 - [Documentation](#documentation)
@@ -48,28 +46,6 @@ It's built with Next.js, Express, MongoDB, Clerk, LiveKit, Stripe and Gemini.
 - Responsive layout for phones, tablets and desktops.
 - Optional [demo mode](docs/demo-mode.md) with ready-made doctor and patient logins.
 
-## Screenshots
-
-### Find a doctor
-
-![Doctor search with name, specialty and hospital filters](docs/screenshots/Patient-Doctors.png)
-
-### Book and pay
-
-![Booking confirmation showing the consultation fee before Stripe Checkout](docs/screenshots/Patient-Booking.png)
-
-### Video consultation
-
-![Consultation room with video and chat](docs/screenshots/consultation.png)
-
-### AI assistant
-
-![AI assistant answering a symptom question, with chat history](docs/screenshots/Patient-AI.png)
-
-### Doctor dashboard
-
-![Doctor dashboard with consultation stats and pending consultations](docs/screenshots/doctor-dashboard.png)
-
 ## Tech stack
 
 - **Frontend:** Next.js (App Router), Tailwind CSS, shadcn/ui, TanStack Query, Redux Toolkit, React Three Fiber and GSAP for the landing page
@@ -78,7 +54,7 @@ It's built with Next.js, Express, MongoDB, Clerk, LiveKit, Stripe and Gemini.
 - **Video and chat:** LiveKit
 - **Payments:** Stripe Checkout
 - **AI:** Gemini through the Vercel AI SDK (chat) and LangChain (embeddings), with MongoDB Atlas Vector Search
-- **Hosting:** Netlify (frontend) and Render (backend)
+- **Hosting:** Render (frontend) and Render (backend)
 
 ## Getting started
 
