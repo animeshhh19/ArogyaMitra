@@ -1,6 +1,6 @@
 # ArogyaMitra
 
-An open-source telemedicine boilerplate: a working telehealth app you can rebrand and build your product on.
+Real time communication between a doctor and a patient.
 
 It's built with Next.js, Express, MongoDB, Clerk, LiveKit, Stripe and Gemini.
 
