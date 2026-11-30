@@ -6,8 +6,7 @@ It's built with Next.js, Express, MongoDB, Clerk, LiveKit, Stripe and Gemini.
 
 **[Live demo](https://arogyamitra-frontend-g48g.onrender.com/)**: the sign-in page lists a demo patient and a demo doctor account, so you can try both sides without signing up.
 
-[Landing page](<img width="3148" height="1722" alt="image" src="https://github.com/user-attachments/assets/9223a857-6ed2-4aa6-bf1e-667ba4080448" />
-)
+![Landing page](<img width="3148" height="1722" alt="image" src="https://github.com/user-attachments/assets/9223a857-6ed2-4aa6-bf1e-667ba4080448" />)
 
 ## Table of Contents
 
