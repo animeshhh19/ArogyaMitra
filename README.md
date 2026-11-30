@@ -14,7 +14,6 @@ It's built with Next.js, Express, MongoDB, Clerk, LiveKit, Stripe and Gemini.
 - [Tech stack](#tech-stack)
 - [Getting started](#getting-started)
 - [Documentation](#documentation)
-- [Roadmap](#roadmap)
 - [Contributing](#contributing)
 - [License](#license)
 
