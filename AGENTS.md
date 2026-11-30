@@ -1,4 +1,4 @@
-# Telemedicine Website — Agent Guide
+# ArogyaMitra Website — Agent Guide
 
 ## Quick start
 
